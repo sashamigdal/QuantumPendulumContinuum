@@ -62,6 +62,9 @@ status:
     and Gauge. The scalar limits are independent of these data.
     Uniform convergence, odd total length, the two vorticity insertions
     and angular integration are outside the selected statements.
+    The separate Spherical library proves the sequential and compact-uniform
+    trace limits for explicitly defined harmonic matrices. These theorems
+    are outside the five original comparator targets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -82,14 +85,16 @@ automation:
         the local comparison and the two-arc specialization, and
         prepared independent comparison targets and a scalar example.
         Checked the scope against the paper and ran local Lean and
-        kernel checks.
+        kernel checks. Subsequently developed the concrete harmonic proof,
+        the compact-uniform extension and the independent mirror estimate.
   notes: >-
     Alexander Migdal supplied the physical formulation, directed the
     original work and requested the continuum-limit repository.
 
 fidelity:
   divergences: >-
-    The ambient space is a nontrivial complex normed space. Calculus
+    In the five selected statements the ambient space is a nontrivial
+    complex normed space. Calculus
     gives the inequalities used for the Hilbert–Schmidt norm and trace
     pairing. K is a supplied operator family, continuous on each test
     column at the relevant final time. The heat semigroup, harmonics,
@@ -101,8 +106,10 @@ fidelity:
     the same K at every discretization, with a uniform one-pair
     defect bound along each sampled column. Long-product convergence
     and the two trace limits are conclusions. Nonvanishing of the
-    limiting free trace is assumed. Its evaluation by spherical
-    harmonics remains analytic.
+    limiting free trace is assumed. The separate Pendulum.Spherical
+    theorems evaluate that trace and prove convergence using Legendre
+    and Jacobi matrices, commutators and a Dyson expansion. Identifying
+    those matrices with the geometric walk lies outside this proof.
 
 review:
   status: "self-assessed"
@@ -116,7 +123,11 @@ review:
     A scalar example instantiates the assumptions with alternating
     separation parity. The subsequent documentation review compared
     all five statements with the paper and checked that edits to the
-    Lean files affected only comments. No independent human review is claimed.
+    Lean files affected only comments. The separate Spherical library
+    builds on Lean 4.37.1. An export of 27 central results passed con-ron
+    in verified mode and the exported axiom check. The six-checker
+    comparison above pertains to the original five targets.
+    No independent human review is claimed.
 
 alignment:
   namespace: "PendulumContinuum"

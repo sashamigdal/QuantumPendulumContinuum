@@ -1,5 +1,5 @@
 name = "pendulumContinuum"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Challenge", "Solution", "Spherical"]
 
 [[require]]
 name = "mathlib"
@@ -17,3 +17,6 @@ name = "Pendulum"
 
 [[lean_lib]]
 name = "Continuum"
+
+[[lean_lib]]
+name = "Spherical"

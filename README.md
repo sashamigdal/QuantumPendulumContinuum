@@ -1,6 +1,8 @@
 # The two-arc continuum limit of a closed spherical walk
 
-As an even walk grows, what happens to the mean midpoint phase between two marks? Under the operator estimates below, Lean proves the sequential trace limit in Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9). The correspondence between the walk and these operators is the analytic part of [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf).
+Lean proves the two-arc trace limit in the full spherical-harmonic basis for arbitrary real fields. The theorem [Pendulum.Spherical.continuum_limit](Spherical/Limit.lean) takes only the walk lengths, parity and scaling conditions below. The [compact-uniform version](Spherical/Uniform.lean) controls both traces and their ratio simultaneously.
+
+This is the operator result behind Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), and Theorems S38.4–5 in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf). The starting point is the explicit Legendre step and cosine matrix. The identification with the geometric closed-walk integral is outside the theorem.
 
 Let the walk have $N$ steps and the marks be $m$ steps apart. Write $\delta=\pi-\beta$ and $y=1-x$. Take any sequence with $N\to\infty$ through even integers and
 
@@ -16,7 +18,7 @@ Z(h)=\mathrm{Tr}\left[
  K\left(-\frac{h}{2y},\xi^2 y\right)\right].
 $$
 
-For the finite products defined below, `continuum_limit` proves all four assertions
+For the finite products defined below, `Pendulum.Spherical.continuum_limit` proves all four assertions
 
 $$
 Z_N\to Z(h),\qquad W_N\to Z(0),\qquad
@@ -24,11 +26,43 @@ W_N\ne 0\ \text{eventually},\qquad
 \frac{Z_N}{W_N}\to\frac{Z(h)}{Z(0)}.
 $$
 
-The hypothesis on the denominator is $Z(0)\ne0$. On the sphere the heat semigroup and the free harmonics give $Z(0)=\sum_{\ell\ge0}(2\ell+1)e^{-\xi^2\ell(\ell+1)/4}\ge1$. This evaluation is supplied by the paper. Lean proves convergence of the free product by applying the same operator argument at zero field.
+The free trace is evaluated in Lean. The constant harmonic contributes one, so the limit is nonzero.
 
-## Five statements
+$$
+Z(0)=\sum_{\ell\ge0}(2\ell+1)e^{-\xi^2\ell(\ell+1)/4}\ge1.
+$$
 
-The independent [Challenge](Challenge.lean) and the [Solution](Solution.lean) use the namespace `PendulumContinuum`. The source numbers below refer to revision 87.
+## Proof in harmonic coordinates
+
+Import [Spherical](Spherical.lean) and open `Pendulum.Spherical`. The space is complex $\ell^2$ with index $i=\ell^2+\ell+m$ for the harmonic of degree $\ell$ and magnetic index $m$. In the formulas for walk lengths, $m$ instead denotes the separation of the marks.
+
+The [free step](Spherical/Step.lean) is diagonal with entries $p_\ell=P_\ell(\cos\delta)$ for $0<\delta\le\pi/4$. This range holds eventually in the stated limit. The [cosine matrix](Spherical/Latitude.lean) $Z$ connects adjacent degrees at fixed magnetic index. Its coefficient from $\ell$ to $\ell+1$ is
+
+$$
+\sqrt{\frac{(\ell+1)^2-m^2}{(2\ell+1)(2\ell+3)}}.
+$$
+
+The reverse coefficient is given by the adjoint. Lean proves that $Z$ is a self-adjoint contraction and that the [half phases](Spherical/Phase.lean) $U_b=\exp(ibZ/2)$ are unitary. Below, $Z$ without an argument denotes this matrix and $Z(h)$ denotes the trace.
+
+| Lean declaration | What is proved |
+| --- | --- |
+| [p_envelope](Spherical/Bound.lean) | The Legendre recurrence gives $p_\ell^4(1+g\delta^2\ell^2)\le1$ with $g=1/262144$. The proof includes both a uniform gap and high-degree decay. |
+| [pair_smoothing](Spherical/Pair.lean) | A power of at least four gauged pairs is Hilbert–Schmidt. Its norm stays bounded on every positive limiting time scale, even for intervening contractions that mix degrees. |
+| [quotient_limit](Spherical/Block.lean) | $(P_{b_n,\delta_n}-T_{\delta_n}^2)/(2\delta_n^2)$ is eventually bounded in operator norm and tends strongly to $V_b=-b^2(I-Z^2)/16$. |
+| [rotor_generator](Spherical/Rotor.lean) | The contraction semigroup has right derivative $-\ell(\ell+1)/4+V_b$ on each harmonic. Its Duhamel equation, uniqueness, strong continuity and positive-time Hilbert–Schmidt bound are proved. |
+| [arc_tail](Spherical/Rotor.lean) | The high-degree tail is eventually bounded by $C/L$ for every fixed $L\ge2$, with the same $C$ for all cutoffs. |
+| [block_limit](Spherical/Block.lean) | The single-arc product tends to the rotor in Hilbert–Schmidt norm whenever $2r\delta^2\to t>0$, $\delta\to0$ through positive angles and $b_n\to b$. |
+| [continuum_uniform](Spherical/Uniform.lean) | One threshold for even $N$ controls the errors in the numerator, denominator and ratio, and excludes zero denominators, on each compact subset of $(0,1)\times(0,\infty)\times\mathbb R$. |
+
+**How the estimates enter.** The proof of §§S38.6–11 follows a different route in several places. The [Jacobi energy argument](Spherical/High.lean) gives sufficient constants without invoking the sharp Bernstein inequality. The [smoothing proof](Spherical/Layers.lean) decomposes a decreasing diagonal bound into projections of rank $L^2$. The [commutator estimates](Spherical/Commutator.lean) and [second variation](Spherical/VariationLimit.lean) identify the potential. A [discrete Dyson expansion](Spherical/DysonStrong.lean) with a factorial remainder proves strong convergence. This avoids the fourth-derivative estimate on sampled heat orbits. The [trace calculus](Spherical/Calculus.lean) then promotes strong convergence to Hilbert–Schmidt and trace convergence. There is no finite-dimensional truncation in the statement.
+
+There is also a separate [geometric proof](Spherical/MirrorL2.lean) of the bound $(|b|+b^2/2)\delta^2$ in §S38.8(a). It uses [mirror invariance of the two angles](Spherical/MirrorAngles.lean) and compares the sphere input norm with the output norm on uniformly rotated frames. The main spectral proof is independent of that calculation.
+
+**Scope.** The formalization begins with the spherical-harmonic matrices. The unitary identification of geometric averaging and coordinate multiplication on $L^2(S^2)$ with these matrices, and the finite closed-walk trace identities in Lemmas S38.2–3, remain analytic. The proofs do not claim every numerical constant or intermediate inequality in §§S38.6–11. Odd total length, vorticity insertions and angular integration are outside this result.
+
+## The original five comparison statements
+
+The independent [Challenge](Challenge.lean) and the [Solution](Solution.lean) use the namespace `PendulumContinuum`. The source numbers below refer to revision 87. These five Palomar targets retain their original abstract hypotheses. The concrete results above are a separate Lean library in this repository.
 
 | Declaration | Result | Source |
 | --- | --- | --- |
@@ -68,7 +102,7 @@ $$
 
 For the spherical specialization, take the left gauge to be $(U_1,U_1^{-1})$ and the right gauge to be $(U_2^{-1},U_2)$. Thus the second pair reverses the order of the factors in its spare step. The proof uses a common $T$ throughout. It derives strong convergence of the join to the identity and checks the free exponent split for even $N$. The separation parity may change along the sequence.
 
-## What Lean uses and proves
+## Hypotheses of the abstract comparison statements
 
 Convergence on each fixed harmonic alone cannot justify taking the trace. For example, projections onto successive vectors of an orthonormal basis tend strongly to zero, yet each has trace one. For closed random walks, the high-degree estimate below controls the tail of the product. It lets us pass from convergence on individual harmonics to convergence of the two-arc trace.
 
@@ -78,7 +112,7 @@ Convergence on each fixed harmonic alone cannot justify taking the trace. For ex
 
 For every admissible sequence, both free factors eventually belong to the Hilbert–Schmidt class. Their product is $T^N$, so the spherical pairing then gives $\mathrm{Tr}(T^N)$ independently of the split. In the abstract theorem the pairing is a total function, with no cyclicity axiom. Its values outside the class do not affect the limit.
 
-`Mark` requires eventual contractivity and strong convergence to the identity. For the two spare steps, `Gauge` assumes eventually contractive outer and inner factors $U,V$, eventual $UV=I$, and convergence of $V_n f$ for every fixed $f$. The identification of these factors with phase multipliers is analytic.
+`Mark` requires eventual contractivity and strong convergence to the identity. For the two spare steps, `Gauge` assumes eventually contractive outer and inner factors $U,V$, eventual $UV=I$, and convergence of $V_n f$ for every fixed $f$. The concrete proof constructs these factors from the exponential of the cosine matrix.
 
 **One long product.** Let $\delta\to0$, $\tau=\delta^2$, $P$ be a pair, $R$ the free pair, $b_n\to b$ and $2r\tau\to t>0$. The hypotheses in `Estimates` are imposed separately on the two field arcs and the two free arcs.
 
@@ -101,19 +135,31 @@ $$
 
 First fix $L$ and let the walk length grow, then increase $L$. The finite columns and the two tails give convergence in size, which controls the trace of the two arcs.
 
-**Scope.** The construction on $L^2(S^2)$, the finite walk identities of Lemmas S38.2–3, and the verification of the operator estimates in §§S38.6–11 remain analytic. In particular the formal statement does not characterize the heat family by a generator or derive the harmonic estimates. The conclusion is sequential. Uniformity on compact parameter sets, odd total length, endpoint or vorticity insertions, and angular integration lie outside these five statements. The separate fixed-angle result from the archive is retained in the proof module.
-
 ## Reproduction and provenance
 
 The project uses Lean and Mathlib 4.37.1. With Git and elan installed, run the following from the repository root.
 
 ```sh
 lake exe cache get
-lake build Challenge Solution
-lake env lean Examples/Scalar.lean
+lake build Spherical
+lake env lean Examples/Midpoint.lean
 ```
 
-[Examples/Scalar.lean](Examples/Scalar.lean) instantiates the hypotheses on the complex line with identity operators and a genuine scalar trace. It takes $N=2(n+1)$, $m=n+1$ and $\delta=1/\sqrt N$, so the separation alternates between even and odd. This checks that the assumptions can hold together. The example is independent of the proof of the general theorem.
+[Examples/Midpoint.lean](Examples/Midpoint.lean) takes $N=2(n+1)$, $m=n+1$, $\delta=1/\sqrt N$ and any real field $h$. Both separation parities occur. The limiting fields are $h$ and $-h$, so the numerator reduces to the trace of the time-one rotor.
+
+To inspect the dependencies of the new theorems, run
+
+```sh
+lake env lean --stdin <<'EOF'
+import Spherical
+#print axioms Pendulum.Spherical.continuum_limit
+#print axioms Pendulum.Spherical.continuum_uniform
+#print axioms Pendulum.Spherical.block_limit
+#print axioms Pendulum.Spherical.rotor_generator
+EOF
+```
+
+The original targets build with `lake build Challenge Solution`. [Examples/Scalar.lean](Examples/Scalar.lean) instantiates the hypotheses on the complex line with identity operators and a genuine scalar trace. It takes $N=2(n+1)$, $m=n+1$ and $\delta=1/\sqrt N$, so the separation alternates between even and odd. This checks that the assumptions can hold together. The example is independent of the proof of the general theorem.
 
 The five `sorry` bodies in the independent Challenge are intentional comparison targets. The solution and its dependencies contain no proof holes. [comparator.json](comparator.json) allows only `propext`, `Classical.choice` and `Quot.sound`. On Linux with bubblewrap available, run the comparison in a fresh checkout.
 
@@ -121,4 +167,4 @@ The five `sorry` bodies in the independent Challenge are intentional comparison 
 lake comparator --config=comparator.json --paranoid
 ```
 
-Alexander Migdal supplied the physical formulation and directed the work. The original Lean 4.19.0 development is in `lean/Pendulum.lean` in [revision 87 on Zenodo](https://zenodo.org/records/25692833). OpenAI Codex assisted with the original formalization and prepared this port, the new scaling and comparison proofs, and the scalar example. [formalization.yaml](formalization.yaml) records the scope and local checks. Distributed under the [Apache License 2.0](LICENSE).
+Alexander Migdal supplied the physical formulation and directed the work. The original Lean 4.19.0 development is in `lean/Pendulum.lean` in [revision 87 on Zenodo](https://zenodo.org/records/25692833). OpenAI Codex assisted with the original formalization and prepared the port, the scaling and comparison proofs, the harmonic-coordinate development and the examples. [formalization.yaml](formalization.yaml) records the scope and local checks. Distributed under the [Apache License 2.0](LICENSE).
