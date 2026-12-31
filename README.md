@@ -49,6 +49,19 @@ The [free heat kernel](Spherical/LoopKernel.lean) acts on degree $\ell$ by $e^{-
 
 For each finite partition, [joint_trace](Spherical/LoopObs.lean) identifies the weighted expectation with an ordered trace after multiplication by $Z(0)$. The [product formula](Spherical/Trotter.lean) gives Hilbert–Schmidt convergence on each arc and convergence of the paired trace. The [limit of the sampled weights](Spherical/LoopGridFK.lean) yields the two occupation integrals.
 
+## Averaging over the scaled angle
+
+For Theorem 6.7(c), put $u=N(\pi-\beta)^2$ and let $\mu$ be any fixed probability law on $u>0$. Write $R_N(u)$ for the finite midpoint ratio at $\beta=\pi-\sqrt{u/N}$ and $R(u)$ for its trace limit at $\xi=\sqrt u$. With the paper's interval $I_N=(0,N\pi^2/36]$, [midpoint_angle_average_paper](Spherical/PaperCutoff.lean) proves
+
+$$
+\frac{\int_{I_N} R_N(u)\,d\mu(u)}{\mu(I_N)}
+\longrightarrow \int_{(0,\infty)} R(u)\,d\mu(u).
+$$
+
+The upper endpoint is included even when it carries mass. The retained probability tends to one, so the normalization is valid for all sufficiently large $N$. The bound $|R_N(u)|\le 1$ gives dominated convergence. Either parity of the mark separation is allowed.
+
+[ScaledAngles](Spherical/ScaledAngles.lean) also treats the full physical interval $0<u<N\pi^2$ for both midpoint and vertex ratios. The vertex result selects a fixed separation parity.
+
 ## Vertex observable and the two parities
 
 Let $y=1-x$, $z=h/(4xy)$ and $D_a$ multiply by $\exp(ia\,\hat e\cdot n)$. Let $K_x$ and $K_y$ denote the two heat factors in $Z(h)$. Using the mean positions of the vertices instead of the midpoints leaves a phase at each mark. For fixed separation parity $\varepsilon=(-1)^m$, [vertex_integral_limit](Spherical/PathLimit.lean) proves
@@ -225,8 +238,6 @@ $$
 Z(0)\exp\left(-\frac{h^2\xi^2}{64x(1-x)}\right)\le Z(h)\le Z(0).
 $$
 
-[ScaledAngles](Spherical/ScaledAngles.lean) averages the midpoint and vertex ratios under any fixed probability law of $u=N(\pi-\beta)^2$ supported on $u>0$. At finite $N$ the law is restricted to $u<N\pi^2$ and renormalized. The vertex result selects a fixed separation parity.
-
 ## The original five comparison statements
 
 The independent [Challenge](Challenge.lean) and the [Solution](Solution.lean) use the namespace `PendulumContinuum`. The source numbers below refer to revision 87. The first five targets retain their original statements. The operator estimates are hypotheses in the abstract argument and conclusions in the concrete spherical models.
@@ -337,7 +348,7 @@ lake env lean Examples/Correlation.lean
 
 [Examples/Correlation.lean](Examples/Correlation.lean) takes $N=2(n+3)$ and $\rho(\beta)=(q+1)(\pi-\beta)^q/\pi^{q+1}$. It proves that this is a probability density and checks the full correlation limit for every integer $0\le q<5$.
 
-[Examples/Audit.lean](Examples/Audit.lean) checks the axiom dependencies of 493 declarations in the spherical development. [Examples/HarmonicAudit.lean](Examples/HarmonicAudit.lean) checks another 42, including the eleven comparison results, agreement and transfers. For a shorter check, run
+[Examples/Audit.lean](Examples/Audit.lean) checks the axiom dependencies of 494 declarations in the spherical development. [Examples/HarmonicAudit.lean](Examples/HarmonicAudit.lean) checks another 42, including the eleven comparison results, agreement and transfers. For a shorter check, run
 
 ```sh
 lake env lean --stdin <<'EOF'
@@ -347,6 +358,7 @@ import SphereTransfers
 #print axioms Pendulum.Spherical.Loop.generator_mode
 #print axioms Pendulum.Spherical.brownian_loop_sin_sq
 #print axioms Pendulum.Spherical.midpoint_brownian_limit
+#print axioms Pendulum.Spherical.midpoint_angle_average_paper
 #print axioms Pendulum.Spherical.pair_domination
 #print axioms Pendulum.Spherical.pair_norm_sharp
 #print axioms Pendulum.Harmonic.Transfer.brownian_loop_formula
@@ -379,6 +391,21 @@ import SphereTransfers
 #print axioms Pendulum.Spherical.block_limit
 #print axioms Pendulum.Spherical.rotor_generator
 EOF
+```
+
+The two audit files together name 536 theorems. To replay the same set and its dependencies with the six bundled checkers on Linux, run the following after the build. The export includes the kernel primitives used by Lake.
+
+```sh
+{
+  sed -n 's/^#print axioms //p' Examples/Audit.lean Examples/HarmonicAudit.lean
+  printf '%s\n' Quot Quot.mk Quot.lift Quot.ind propext Quot.sound Classical.choice \
+    Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble \
+    Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat \
+    List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam
+} | LC_ALL=C sort -u > .lake/audit-names.txt
+xargs lake env leanexport Spherical SphereTransfers Solution -- \
+  < .lake/audit-names.txt > .lake/audit.ndjson
+lake check --from-export=.lake/audit.ndjson --paranoid
 ```
 
 The eleven targets build with `lake build Challenge Solution`. [Examples/Scalar.lean](Examples/Scalar.lean) instantiates the hypotheses on the complex line with identity operators and a genuine scalar trace. It takes $N=2(n+1)$, $m=n+1$ and $\delta=1/\sqrt N$, so the separation alternates between even and odd. This checks that the assumptions can hold together. The example is independent of the proof of the general theorem.

@@ -11,6 +11,7 @@ public import Spherical.ShortMean
 public import Spherical.TiltTraceResponse
 public import Spherical.Correlation
 public import Spherical.BrownianLoop
+public import Spherical.PaperCutoff
 public import Spherical.SharpPair
 
 /-!
@@ -32,8 +33,9 @@ The comparison with the free pair in S38.22 is pair_domination and
 pair_norm_sharp. The trace bounds are feynman_kac and ratio_envelope.
 Theorem brownian_loop_formula_axis gives the two occupation integrals
 of Theorem 6.7(b) on a continuous spherical loop. The corresponding
-finite walk convergence is midpoint_brownian_limit. The integrated
-bulk denominator is treated in physical_bulk_limit and
+finite walk convergence is midpoint_brownian_limit. For Theorem 6.7(c),
+midpoint_angle_average_paper proves the normalized limit on (0, Nπ²/36].
+The integrated bulk denominator is treated in physical_bulk_limit and
 physical_bulk_power_no_cutoff.
 
 For the two vorticities, vorticity_limit and vorticity_uniform treat

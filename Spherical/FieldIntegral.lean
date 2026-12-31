@@ -76,7 +76,13 @@ private theorem marked_trace {N m : ℕ} (d a b : ℝ) (A F : C(Point,ℂ))
     rw [rephase_mul a b,rephase_power,rephase_mul a a,rephase_power,
       rephase_vertex,vertexOp_phase]
   rw [hw,field_split hd he hn,fieldMarkedTrace,add_zero,add_zero]
-  cases evenMark m <;> rfl
+  have align (k : Bool) :
+      (if k then secondFieldMark true (vertexOp F) (a-b)
+       else oddJoin d a b (secondFieldMark false (vertexOp F) (a-b))) =
+      (if k then secondFieldMark k (vertexOp F) (a-b)
+       else oddJoin d a b (secondFieldMark k (vertexOp F) (a-b))) := by
+    cases k <;> simp only [Bool.false_eq_true, ↓reduceIte]
+  rw [align]
 
 /-- A and F are arbitrary continuous functions of the initial and
 second physical directions, respectively. -/

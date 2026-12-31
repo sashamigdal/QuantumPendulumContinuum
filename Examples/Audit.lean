@@ -146,6 +146,7 @@ propext, Classical.choice and Quot.sound.
 #print axioms Pendulum.Spherical.vertexWalk_measurable
 #print axioms Pendulum.Spherical.angleCut_mass
 #print axioms Pendulum.Spherical.midpoint_angle_average
+#print axioms Pendulum.Spherical.midpoint_angle_average_paper
 #print axioms Pendulum.Spherical.vertex_angle_average
 #print axioms Pendulum.Spherical.trace_envelope
 #print axioms Pendulum.Spherical.fullStep_trace_upper

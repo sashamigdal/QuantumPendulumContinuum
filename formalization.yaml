@@ -81,10 +81,14 @@ status:
     q < 5+4p suffices. For the bulk alone the range is q < 9+4p.
     For Theorem 6.7(b) the library constructs a continuous free loop
     from the Δ/4 heat kernel and proves the normalized two-arc formula
-    with arbitrary unit axis. For S38.22 it proves the almost-everywhere
+    with arbitrary unit axis. For Theorem 6.7(c), midpoint_angle_average_paper
+    in Spherical.PaperCutoff proves the limit of the normalized average
+    of the midpoint ratio on 0 < u ≤ Nπ²/36 for any fixed probability
+    law on the positive half-line. The retained probability tends to one.
+    For S38.22 it proves the almost-everywhere
     inequality for each L² input and the operator norm bound with the
     coefficient |b| + b²/2. SphereTransfers carries both results over
-    to the harmonic model. The geometric results, the loop construction,
+    to the harmonic model. The geometric results, both parts (b) and (c),
     S38.22 with the paper's coefficient and the transfers are checked
     separately from the eleven comparison targets.
   sorry_count: 0
@@ -114,7 +118,9 @@ automation:
         estimates and the integrated conditional correlation. Integrated
         the two proofs, proved transfers between them, the full two-step
         comparison in S38.22 and the Brownian loop representation with
-        both occupation integrals in Theorem 6.7(b).
+        both occupation integrals in Theorem 6.7(b). Formalized the
+        finite cutoff in Theorem 6.7(c) and made the parity step in
+        the marked trace proof explicit for kernel replay.
     - method: agent
       models: ["Claude Fable 5.2"]
       framework: "Claude (Anthropic)"
@@ -175,9 +181,12 @@ review:
     Built with Lean 4.37.1 on macOS. Lake Comparator accepted the eleven
     statements and the allowed axioms in paranoid mode using separate
     exports of Challenge and Solution. All six bundled checkers passed.
-    The two audit files check 493 spherical and 42 additional declarations.
-    The combined export passed con-ron in verified mode and an independent
-    comparison of the three axiom signatures with Lean Init.
+    The two audit files check 494 spherical and 42 additional declarations.
+    All six checkers also accepted the combined export of 536 theorems
+    and their dependencies, including midpoint_angle_average_paper.
+    Lean default, Lean paranoid, lean4lean, Nanoda, con-leche and con-ron
+    checked the same export. An independent check matched the three
+    axiom signatures against Lean Init.
     Local checks used no Linux sandbox. No independent human review
     or registry acceptance is claimed.
 
