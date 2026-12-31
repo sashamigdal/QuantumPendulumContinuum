@@ -85,3 +85,47 @@ propext, Classical.choice and Quot.sound.
 #print axioms Pendulum.Spherical.stepLaw_act
 #print axioms Pendulum.Spherical.stepLaw_support
 #print axioms Pendulum.Spherical.stepLaw_integral
+
+#print axioms Pendulum.Spherical.dense_jointProducts
+#print axioms Pendulum.Spherical.regularPath_bound
+#print axioms Pendulum.Spherical.regularPath_pos
+#print axioms Pendulum.Spherical.regularPath_product_limit
+#print axioms Pendulum.Spherical.jointIntegral_limit
+#print axioms Pendulum.Spherical.jointIntegral_product
+
+#print axioms Pendulum.Spherical.closed_path_extension
+#print axioms Pendulum.Spherical.closedPathMeasure_path_limit
+#print axioms Pendulum.Spherical.closedPathMeasure_trace
+#print axioms Pendulum.Spherical.closedPathMeasure_mass_series
+#print axioms Pendulum.Spherical.closedPathMeasure_preserving
+#print axioms Pendulum.Spherical.closedPathMeasure_marginal
+#print axioms Pendulum.Spherical.closedPathMeasure_cyclic
+#print axioms Pendulum.Spherical.closedPathMeasure_borel
+#print axioms Pendulum.Spherical.closedPathMeasure_edges
+#print axioms Pendulum.Spherical.closedPathMeasure_unit_edges
+
+#print axioms Pendulum.Spherical.closedPathProbability_isProbability
+#print axioms Pendulum.Spherical.closedPathProbability_limit
+#print axioms Pendulum.Spherical.closedPathProbability_marginal
+#print axioms Pendulum.Spherical.closedPathProbability_edges
+#print axioms Pendulum.Spherical.closedPathProbability_cyclic
+
+#print axioms Pendulum.Spherical.vertexJoin_odd
+#print axioms Pendulum.Spherical.vertexWalk_trace
+#print axioms Pendulum.Spherical.vertex_mark_correction
+#print axioms Pendulum.Spherical.vertex_path_trace
+#print axioms Pendulum.Spherical.vertexObservable_integral
+#print axioms Pendulum.Spherical.vertexObservable_trace
+#print axioms Pendulum.Spherical.midpointObservable_trace
+#print axioms Pendulum.Spherical.vertexObservable_probability
+#print axioms Pendulum.Spherical.midpointObservable_probability
+#print axioms Pendulum.Spherical.vertexWalk_ratio_bound
+
+#print axioms Pendulum.Spherical.endpoint_limit
+#print axioms Pendulum.Spherical.vertexJoin_limit
+#print axioms Pendulum.Spherical.vertexHeatTrace_class
+#print axioms Pendulum.Spherical.vertex_limit
+#print axioms Pendulum.Spherical.vertex_ratio_limit
+#print axioms Pendulum.Spherical.vertex_integral_limit
+#print axioms Pendulum.Spherical.vertexLimits_continuous
+#print axioms Pendulum.Spherical.vertex_uniform

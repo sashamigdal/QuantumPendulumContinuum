@@ -36,7 +36,7 @@ theorem Weight.supNorm_ofC (f : C(Point,ℂ)) : (Weight.ofC f).supNorm = ‖f‖
   change (⨆ _x : Point, ‖(1:ℂ)‖) = _
   simp
 
-private theorem walkFun_dom (β : ℝ) (L : List Weight) (f : C(Point,ℂ))
+theorem walkFun_dom (β : ℝ) (L : List Weight) (f : C(Point,ℂ))
     (hf : ∀ z, ‖f z‖ = (f z).re) (x : Point) :
     ‖walkFun β L f x‖ ≤ (L.map Weight.supNorm).prod *
       (walkFun β (List.replicate L.length (Weight.ofC 1)) f x).re := by

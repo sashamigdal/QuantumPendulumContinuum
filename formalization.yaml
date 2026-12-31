@@ -33,7 +33,8 @@ sources:
     location: >-
       Section 6.9, Theorem 6.7(a), equation (6.18), and Section 17.5.
       Supplement (anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5,
-      the shorter argument in Section S38.11 and Section S38.17.
+      the endpoint phase corollary, the shorter argument in Section S38.11
+      and Section S38.17.
     relationship: formalizes
     note: >-
       Numbering follows arXiv v9, revision 87. The selected result is
@@ -63,11 +64,12 @@ status:
     Uniform convergence, odd total length, the two vorticity insertions
     and angular integration are outside the selected statements.
     The separate Spherical library proves the sequential and compact-uniform
-    limits for the geometric midpoint integral. It constructs a unitary
+    limits for the midpoint and vertex integrals. It constructs a unitary
     harmonic basis on the sphere, identifies the averaging and multiplication
     operators and proves the closed-walk trace identity for bounded Borel
-    vertex factors, all N ≥ 6 and 0 < β < π. These theorems are outside
-    the five original comparator targets.
+    vertex factors, all N ≥ 6 and 0 < β < π. It constructs the unique
+    finite closed path measure from the limits for all continuous joint
+    tests. These theorems are outside the five original comparator targets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -90,7 +92,8 @@ automation:
         Checked the scope against the paper and ran local Lean and
         kernel checks. Subsequently developed the concrete harmonic proof,
         the compact-uniform extension, the independent mirror estimate,
-        the spherical transform and the heat-regularized path integral.
+        the spherical transform, the heat-regularized path integral, the
+        closed path measure and the endpoint phase limits.
   notes: >-
     Alexander Migdal supplied the physical formulation, directed the
     original work and requested the continuum-limit repository.
@@ -114,10 +117,13 @@ fidelity:
     theorems evaluate that trace and prove convergence using Legendre
     and Jacobi matrices, commutators and a Dyson expansion. The geometric
     identification in that library proves the trace formula in any
-    countable Hilbert basis and the exact midpoint reduction for either
-    separation parity and any unit measuring axis. The separate vertex
-    observable and the construction of a measure for arbitrary joint
-    path observables are outside the geometric proof.
+    countable Hilbert basis and the exact midpoint and vertex reductions
+    for either separation parity and any unit measuring axis. The vertex
+    limit uses the phase sign selected by the separation parity. The proof
+    of convergence for arbitrary continuous path observables concerns
+    heat regularization at fixed N. The strong insertion argument suffices
+    for the endpoint phases. The general weak insertion corollary, the
+    two vorticities and angular integration remain outside this proof.
 
 review:
   status: "self-assessed"
@@ -133,7 +139,7 @@ review:
     all five statements with the paper and checked that edits to the
     Lean files affected only comments. The separate Spherical library
     builds on Lean 4.37.1. Lean reported only the three listed axioms for
-    70 selected results including the geometric identifications. Their
+    109 selected results including the path and vertex theorems. Their
     export passed con-ron in verified mode and the independent check of
     the exported axiom signatures. The six-checker
     comparison above pertains to the original five targets.

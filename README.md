@@ -1,8 +1,8 @@
 # The two-arc continuum limit of a closed spherical walk
 
-Lean proves the continuum limit of the heat-regularized closed walk on the unit two-sphere for every real field. [geometric_limit](Spherical/GeometricLimit.lean) starts from the geometric midpoint integral. It requires only the parity and scaling conditions below. [geometric_uniform](Spherical/GeometricLimit.lean) controls the numerator, mass and ratio together on compact parameter sets.
+Lean proves the continuum limits of the [midpoint](Spherical/GeometricLimit.lean) and [vertex](Spherical/VertexLimit.lean) observables on the unit two-sphere for every real field. It also constructs the [closed path measure](Spherical/PathLimit.lean) at finite length. These concrete theorems require no estimates or operator identifications as assumptions.
 
-The source is Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3 and Theorems S38.4–5. The original five conditional comparison statements are listed separately below.
+The source is Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5 and the corollary on endpoint phases. The original five conditional comparison statements are listed separately below.
 
 Let the walk have $N$ steps and the marks be $m$ steps apart. Write $\delta=\pi-\beta$ and $y=1-x$. Take any sequence with $N\to\infty$ through even integers and
 
@@ -32,6 +32,18 @@ $$
 Z(0)=\sum_{\ell\ge0}(2\ell+1)e^{-\xi^2\ell(\ell+1)/4}\ge1.
 $$
 
+## Vertex observable and the two parities
+
+Let $y=1-x$, $z=h/(4xy)$ and $D_a$ multiply by $\exp(ia\,\hat e\cdot n)$. Let $K_x$ and $K_y$ denote the two heat factors in $Z(h)$. Using the mean positions of the vertices instead of the midpoints leaves a phase at each mark. For fixed separation parity $\varepsilon=(-1)^m$, [vertex_integral_limit](Spherical/PathLimit.lean) proves
+
+$$
+Z_N^{\mathrm v}\longrightarrow \mathrm{Tr}\left[D_z K_x D_{-\varepsilon z} K_y\right].
+$$
+
+The normalized expectation converges to this trace divided by $Z(0)$. The phase at the second mark is $D_{-z}$ for even $m$ and $D_z$ for odd $m$. [vertex_mark_correction](Spherical/VertexPath.lean) derives the endpoint correction on the polygon. [vertexObservable_trace](Spherical/VertexMeasure.lean) proves the exact finite formula for any unit axis.
+
+[geometric_uniform](Spherical/GeometricLimit.lean) and [vertex_uniform](Spherical/VertexUniform.lean) give compact-uniform convergence of each numerator, mass and ratio for parameters $(m/N,\sqrt{N}\delta,h_N)$ in the interior domain. The vertex theorem selects the branch from the actual parity on each walk. It allows alternating parities without equating their limiting values.
+
 ## From a geometric walk to a trace
 
 Start $X_0$ uniformly on $S^2$. At each step choose $X_{k+1}$ uniformly on $X_k\cdot X_{k+1}=\cos\beta$ using a fresh circle angle. For $s>0$ the endpoint kernel is
@@ -50,6 +62,21 @@ $$
 $$
 
 Here $T_\beta$ is circle averaging and $M_F$ is multiplication by $F$. The trace converges absolutely in every countably indexed Hilbert basis. The proof factors the product into two Hilbert–Schmidt operators. It includes odd lengths for this identity. At even lengths the [mass](Spherical/WalkMass.lean) is at least one and the normalized midpoint integral has modulus at most one.
+
+## Continuous functions of the whole path
+
+At fixed $N\ge6$ and $0<\beta<\pi$, [closed_path_extension](Spherical/PathLimit.lean) proves that a unique finite positive Borel measure $\mu_{N,\beta}$ on $(S^2)^N$ satisfies, for every continuous complex function $F$ of all the vertices,
+
+$$
+\lim_{s\downarrow0}\mathbb E\left[F(X_0,\ldots,X_{N-1})\,p_s(X_0\cdot X_N)\right]
+=\int F\,d\mu_{N,\beta}.
+$$
+
+The proof uses [uniform density of finite sums of products](Spherical/JointDensity.lean), [domination by the regularized mass](Spherical/PathFunctional.lean) and [Riesz–Markov representation](Spherical/PathMeasureRiesz.lean). The total mass is the free trace. The law is invariant under [simultaneous rotations](Spherical/PathMeasure.lean) and [cyclic relabeling](Spherical/PathCyclic.lean). [Every edge](Spherical/PathMeasureEdges.lean), including the last-to-first edge, has the prescribed angle almost surely. [Bounded Borel products](Spherical/PathBorel.lean) integrate to the original closed trace.
+
+For even $N$, [normalizing by the mass](Spherical/PathProbability.lean) gives a probability measure with uniform one-vertex marginals. The extension above takes the heat return time to zero at fixed length. The subsequent large-$N$ theorems concern the two specified observables.
+
+## Proof of the finite formula
 
 | Step | Lean result |
 | --- | --- |
@@ -87,7 +114,7 @@ The reverse coefficient is given by the adjoint. Lean proves that $Z$ is a self-
 
 There is also a separate [geometric proof](Spherical/MirrorL2.lean) of the bound $(|b|+b^2/2)\delta^2$ in §S38.8(a). It uses [mirror invariance of the two angles](Spherical/MirrorAngles.lean) and compares the sphere input norm with the output norm on uniformly rotated frames. The main spectral proof is independent of that calculation.
 
-**Scope.** The finite integral theorem covers products of bounded Borel vertex factors. The two-arc reduction and continuum limit concern the midpoint observable for even total length. The separate vertex observable, construction of a measure for arbitrary joint path observables, vorticity insertions and angular integration are outside these theorems. The proofs use sufficient estimates in §§S38.6–11 without reproducing every numerical constant.
+**Scope.** The finite path results cover all $N\ge6$. The two-arc limits take even total lengths. [Endpoint](Spherical/Endpoint.lean) proves the insertion result needed here for strongly converging contractions. The broader weak-operator insertion corollary, the Feynman–Kac lower bound, estimates uniform as the marks coalesce, vorticity insertions and integration over turning angles are separate claims. The proof uses sufficient estimates in §§S38.6–11 without reproducing every numerical constant.
 
 ## The original five comparison statements
 
@@ -103,7 +130,7 @@ The independent [Challenge](Challenge.lean) and the [Solution](Solution.lean) us
 
 The last two results are scalar limits independent of the operator hypotheses. The single-block results allow any step sequence tending to zero under the stated estimates. For the walk the positive limiting scaled angle ensures that $\delta$ is eventually positive.
 
-## The two finite traces
+## The finite midpoint and free traces
 
 Let $T$ be one free step in the slow directions. The fields are
 $\lambda_1=h_N N/(2m\cos(\delta/2))$ and
@@ -172,11 +199,14 @@ The project uses Lean and Mathlib 4.37.1. With Git and elan installed, run the f
 lake exe cache get
 lake build Spherical
 lake env lean Examples/Midpoint.lean
+lake env lean Examples/Vertex.lean
 ```
 
 [Examples/Midpoint.lean](Examples/Midpoint.lean) takes $N=2(n+1)$, $m=n+1$, $\delta=1/\sqrt N$ and any real field $h$. Both separation parities occur. It verifies both the geometric and harmonic limits. The limiting fields are $h$ and $-h$, so the numerator reduces to the trace of the time-one rotor.
 
-[Examples/Audit.lean](Examples/Audit.lean) lists the 70 results checked in the geometric proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
+[Examples/Vertex.lean](Examples/Vertex.lean) takes $N=4(n+2)$ and chooses $m=N/2$ or $m=N/2+1$. The two sequences have the same limiting fraction and opposite signs at the second mark.
+
+[Examples/Audit.lean](Examples/Audit.lean) lists the 109 results checked in the geometric proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
 
 ```sh
 lake env lean --stdin <<'EOF'
@@ -185,6 +215,10 @@ import Spherical
 #print axioms Pendulum.Spherical.spherical_multiplication
 #print axioms Pendulum.Spherical.closed_walk_identification
 #print axioms Pendulum.Spherical.axis_path_trace
+#print axioms Pendulum.Spherical.closed_path_extension
+#print axioms Pendulum.Spherical.closedPathMeasure_unit_edges
+#print axioms Pendulum.Spherical.vertex_integral_limit
+#print axioms Pendulum.Spherical.vertex_uniform
 #print axioms Pendulum.Spherical.geometric_limit
 #print axioms Pendulum.Spherical.geometric_uniform
 #print axioms Pendulum.Spherical.continuum_limit
