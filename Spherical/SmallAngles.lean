@@ -39,7 +39,7 @@ theorem small_angle_smoothing {β : ℝ} (hd : 0 < β) (hu : β ≤ Real.pi/4)
   exact D.tests_hs (ht j) fun n =>
     (profile_partial_sharp β hd hj n).trans (simplify_sqrt_bound (by positivity))
 
-private theorem small_pair_gap {a : ℝ} (ha : 0 < a) :
+theorem small_pair_gap {a : ℝ} (ha : 0 < a) :
     ∃ c : ℝ, 0 < c ∧ ∀ {β b : ℝ}, 0 < β → β ≤ Real.pi/4 → a ≤ |b| →
       ‖(phase (2*b) * fullStep β)^2‖ ≤ Real.exp (-(c*β^2)) := by
   obtain ⟨d,hd,hd',hsep⟩ := phase_separation ha

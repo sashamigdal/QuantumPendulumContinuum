@@ -1,8 +1,8 @@
 # The two-arc continuum limit of a closed spherical walk
 
-Lean proves the continuum limits of the [midpoint](Spherical/GeometricLimit.lean) and [vertex](Spherical/VertexLimit.lean) observables on the unit two-sphere for every real field. It constructs the [closed path measure](Spherical/PathLimit.lean) at finite length and proves the [two-vorticity limit at separated marks](Spherical/Vorticity.lean). The integrated denominator is proved for positive lower cutoffs and a range of densities without a cutoff. The integrated numerator still requires cutoffs. These concrete theorems require no estimates or operator identifications as assumptions.
+Lean proves the continuum limits of the [midpoint](Spherical/GeometricLimit.lean) and [vertex](Spherical/VertexLimit.lean) observables on the unit two-sphere for every real field. It constructs the [closed path measure](Spherical/PathLimit.lean) at finite length and proves the [two-vorticity limit at separated marks](Spherical/Vorticity.lean). For even walks and fixed real $h\ne0$, it proves the [integrated correlation limit](Spherical/Correlation.lean) $N C_N(h)\to C(h)$ of Theorem S38.20, including the case of zero lower angular cutoff. These concrete theorems require no estimates or operator identifications as assumptions.
 
-The source is Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5 and the corollary on endpoint phases. The original five conditional comparison statements are listed separately below.
+The source is Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5, the corollary on endpoint phases, Propositions S38.18–19 and Theorem S38.20. The original five conditional comparison statements are listed separately below.
 
 Let the walk have $N$ steps and the marks be $m$ steps apart. Write $\delta=\pi-\beta$ and $y=1-x$. Take any sequence with $N\to\infty$ through even integers and
 
@@ -139,29 +139,64 @@ The [four contractions](Spherical/Numerator.lean) in `vorticityNumerator_eq` giv
 | Treat both increments | [increment_limit](Spherical/IncrementLimit.lean) moves the starting point of the closed polygon to the second mark and sums the three Cartesian components. |
 | Differentiate a common source | [tilt_source_trace](Spherical/TiltSource.lean) and [tiltTrace_limit](Spherical/VectorField.lean) shift both fields by the same vector. [vector_mean_limit](Spherical/VectorMean.lean) proves derivative convergence for every direction with arbitrary continuous factors at both marks. [tiltHeatTrace_deriv](Spherical/TiltTraceResponse.lean) gives the two Duhamel terms. |
 
-## Integration and the scope of Theorem S38.20
+## Integrated correlation of even walks (Theorem S38.20)
 
-[pair_insertion_limit](Spherical/WeakInsertion.lean) covers Corollary S38.6 with one weakly converging and one strongly converging insertion, both bounded. [feynman_kac](Spherical/TraceBounds.lean) proves reality and the two trace inequalities in Eq. (S38.18),
+[conditional_correlation_limit](Spherical/Correlation.lean) proves, for fixed real $h\ne0$ and any unit axis, that the finite denominator is eventually nonzero and
+
+$$
+N C_N(h)\longrightarrow C(h)=\frac{\widehat G(h)}{\widehat Z(h)}
+\qquad (N\to\infty,\ N\ \mathrm{even}).
+$$
+
+Take $0\le\beta_*<\pi$ and a measurable integrable angle density on $(\beta_*,\pi)$ with $\rho(\pi-\delta)\sim a\delta^q$, $a>0$ and $q>-1$. When $\beta_*=0$, assume also $\rho(\beta)=O(\beta^p)$ at zero for some $p>-1$ with $q<5+4p$. A density bounded near zero therefore covers $q=0,1,2,4$. For the [bulk alone](Spherical/IntegratedEven.lean), $q<9+4p$ suffices. The Lean statements allow real weights satisfying these conditions without imposing normalization or positivity away from the endpoint.
+
+**Finite sums.** At each angle, divide by the finite return mass $W_N$ to form the closed walk probability. Sum over $i<j$, using the vertex phase for the two vorticities and the midpoint phase for the bulk. The rescaled numerator includes the subtraction of $1/(2N)$ times the sum of the coincident terms. The [exchange of the two marks](Spherical/PairSwap.lean), [bulk symmetry](Spherical/BulkSwap.lean) and [cyclic averaging](Spherical/Unordered.lean) give the factors $N/2$ and $N^2/2$ multiplying $G_N$ and $D_N^*$ respectively. Thus
+
+$$
+\begin{aligned}
+G_N &= \sum_{m=1}^{N-1}\left\langle\Phi_{0m} e^{ihN\hat e\cdot Q_m^{\mathrm v}}\right\rangle_\beta
+ -\frac1N\left\langle B_0^2 e^{ihN\hat e\cdot(m_0-A)}\right\rangle_\beta,\\
+D_N^* &= \frac1N\sum_{m=1}^{N-1}\frac{Z_N(m,\beta;h)}{W_N}.
+\end{aligned}
+$$
+
+Here $m_0$ is the first edge midpoint and $A$ is the mean momentum. [rescaled_correlation](Spherical/Correlation.lean) identifies $N C_N$ with the ratio of the two angular integrals. The averaging over angles precedes division.
+
+**Limit.** [integrated_even_walk](Spherical/IntegratedEven.lean) proves integrability for all sufficiently large even $N$ and the joint limit
+
+$$
+\frac{N^{(q+1)/2}}{a}\int_{\beta_*}^\pi \rho(\beta)\,(G_N,D_N^*)\,d\beta
+\longrightarrow (\widehat G,\widehat Z).
+$$
+
+With $w(\xi)=\xi^q/Z(0)$ and $\mathrm{num}_\varepsilon$ the bracket in the separated limit above, the two values are
+
+$$
+\begin{aligned}
+\widehat G &=\frac18\int_0^1 \left(\frac12-x\right)dx
+ \int_0^\infty w(\xi)\frac{\mathrm{num}_+ + \mathrm{num}_-}{2}\,d\xi,\\
+\widehat Z &=\int_0^1 dx\int_0^\infty w(\xi)\,\mathrm{Tr}[K_x K_y]\,d\xi>0.
+\end{aligned}
+$$
+
+**Short arcs and large scaled angles.** For $\beta$ bounded away from zero, [vorticity_decay](Spherical/AllContact.lean) gives the following bound at $x=m/N$.
+
+$$
+N\left|\left\langle \Phi_{0m} e^{ihN\hat e\cdot Q_m^{\mathrm v}}\right\rangle_\beta\right|
+\le C e^{-cN(\pi-\beta)^2}\left(1+\frac{1}{\sqrt{\min(x,1-x)}}\right).
+$$
+
+The [two parity sums](Spherical/AllMarks.lean) give equal weights even with this endpoint singularity. [Absolute integrability](Spherical/ContactDensity.lean) justifies the order of integration in the paper. [limitingBulk_pos](Spherical/BulkPositive.lean) proves strict positivity of the limiting denominator.
+
+**Small turning angles.** [fast_block_decay](Spherical/FastBlock.lean) uses rotations over blocks of order $1/\sqrt\beta$ to obtain exponential decay in $N\sqrt\beta$ on the long arc. At smaller angles a [periodic cutoff near the poles](Spherical/MaskedBlock.lean) and the [area of the excluded caps](Spherical/CapArea.lean) give [bounds on both observables](Spherical/TinyAngles.lean) for $N^{-R}\le\beta\le N^{-2+2\epsilon}$. They are $O(N^{-1+4\epsilon})$ for $G_N$ and $O(N^{-3+4\epsilon})$ for $D_N^*$. Below $N^{-R}$ the proof uses an [absolute bound](Spherical/ContactGrowth.lean) of order $N^2$ and chooses $R$ with $R(p+1)>(q+1)/2+2$. [Integrating the three ranges](Spherical/ZeroEndpoint.lean) gives the result down to zero.
+
+**Related results.** [pair_insertion_limit](Spherical/WeakInsertion.lean) covers Corollary S38.6 with one weakly converging and one strongly converging insertion, both bounded. [feynman_kac](Spherical/TraceBounds.lean) proves reality and the two trace inequalities in Eq. (S38.18),
 
 $$
 Z(0)\exp\left(-\frac{h^2\xi^2}{64x(1-x)}\right)\le Z(h)\le Z(0).
 $$
 
 [ScaledAngles](Spherical/ScaledAngles.lean) averages the midpoint and vertex ratios under any fixed probability law of $u=N(\pi-\beta)^2$ supported on $u>0$. At finite $N$ the law is restricted to $u<N\pi^2$ and renormalized. The vertex result selects a fixed separation parity.
-
-**Integrated denominator.** Let $D_N^*$ be the sum of the midpoint ratios over $1\le m<N$, divided by $N$. For a measurable integrable density with $\rho(\pi-\delta)\sim a\delta^q$, $a>0$, $q>-1$ and $h\ne0$, [physical_bulk_limit](Spherical/PhysicalAngles.lean) and [limitingBulk_pos](Spherical/BulkPositive.lean) prove, for $0<\beta_*<\pi$,
-
-$$
-\frac{N^{(q+1)/2}}{a}\int_{\beta_*}^{\pi}\rho(\beta)D_N^*(h,\beta)\,d\beta
-\longrightarrow
-\int_0^1 dx\int_0^\infty \xi^q\frac{Z(h)}{Z(0)}\,d\xi>0.
-$$
-
-[physical_bulk_power_no_cutoff](Spherical/NoCutoff.lean) includes $\beta_*=0$ when $\rho(\beta)=O(\beta^p)$ at zero and $p\ge q$. This includes bounded densities at zero for $q=0$. The proof uses [decay uniform in the marks](Spherical/TraceEnvelope.lean), [the compact-angle estimate](Spherical/FixedAngles.lean) and [weak decay of rapidly varying phases](Spherical/PhaseOscillation.lean). The estimates in this library use sufficient constants, which need not equal the numerical constants in the paper.
-
-**Integrated numerator with cutoffs.** [physical_contact_window_limit](Spherical/IntegratedWindow.lean) integrates the actual normalized contact sum against $\rho(\beta)$ with the same rescaling. It weights distinct marks by a continuous $w(m/N)$ supported in a closed subinterval of $(0,1)$ and integrates over $0<l<\sqrt N(\pi-\beta)<u<\infty$ for fixed $l,u$. It subtracts the [coincident term](Spherical/DiagonalContact.lean) with its factor $1/N$. The [two parity branches](Spherical/VorticityAverage.lean) each receive weight $1/2$. The ratio theorem in the same file divides this restricted numerator by the full denominator above a fixed positive physical cutoff.
-
-**What remains open.** Removing the separation and scaled-angle cutoffs in the numerator requires a uniform integrable estimate that combines the contact cancellations with decay in $\xi$. The [short-arc displacement](Spherical/ShortArc.lean) and [one- and two-sum estimates](Spherical/ShortMean.lean) prove parts of this argument. The full limit for $G_N$ and hence for $N C_N(h)$ remains open. For $\beta_*=0$ the wider small-angle range in S38.20 also remains open, including the bulk range $p<q<9+4p$. These statements concern even total length.
 
 ## The original five comparison statements
 
@@ -247,13 +282,16 @@ lake exe cache get
 lake build Spherical
 lake env lean Examples/Midpoint.lean
 lake env lean Examples/Vertex.lean
+lake env lean Examples/Correlation.lean
 ```
 
 [Examples/Midpoint.lean](Examples/Midpoint.lean) takes $N=2(n+1)$, $m=n+1$, $\delta=1/\sqrt N$ and any real field $h$. Both separation parities occur. It verifies both the geometric and harmonic limits. The limiting fields are $h$ and $-h$, so the numerator reduces to the trace of the time-one rotor.
 
 [Examples/Vertex.lean](Examples/Vertex.lean) takes $N=4(n+2)$ and chooses $m=N/2$ or $m=N/2+1$. The two sequences have the same limiting fraction and opposite signs at the second mark.
 
-[Examples/Audit.lean](Examples/Audit.lean) lists the 377 results checked in the spherical proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
+[Examples/Correlation.lean](Examples/Correlation.lean) takes $N=2(n+3)$ and $\rho(\beta)=(q+1)(\pi-\beta)^q/\pi^{q+1}$. It proves that this is a probability density and checks the full correlation limit for every integer $0\le q<5$.
+
+[Examples/Audit.lean](Examples/Audit.lean) lists the 440 results checked in the spherical proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
 
 ```sh
 lake env lean --stdin <<'EOF'
@@ -269,7 +307,12 @@ import Spherical
 #print axioms Pendulum.Spherical.vorticity_limit
 #print axioms Pendulum.Spherical.vorticity_uniform
 #print axioms Pendulum.Spherical.vorticityNumerator_eq
-#print axioms Pendulum.Spherical.physical_contact_window_limit
+#print axioms Pendulum.Spherical.vorticity_decay
+#print axioms Pendulum.Spherical.fast_block_decay
+#print axioms Pendulum.Spherical.masked_block_decay
+#print axioms Pendulum.Spherical.integrated_bulk_zero
+#print axioms Pendulum.Spherical.integrated_even_walk
+#print axioms Pendulum.Spherical.conditional_correlation_limit
 #print axioms Pendulum.Spherical.physical_bulk_limit
 #print axioms Pendulum.Spherical.physical_bulk_power_no_cutoff
 #print axioms Pendulum.Spherical.limitingBulk_pos

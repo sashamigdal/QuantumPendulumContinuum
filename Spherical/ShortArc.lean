@@ -139,7 +139,7 @@ theorem openWord_cauchy (β : ℝ) (L : List C(Point,ℂ))
   unfold discrim at hc
   linarith
 
-private theorem openWord_sub (β : ℝ) (L : List C(Point,ℂ))
+theorem openWord_sub (β : ℝ) (L : List C(Point,ℂ))
     (f g : C(Point,ℂ)) (z : ℂ) (x : Point) :
     openWord β L (f - z • g) x = openWord β L f x - z * openWord β L g x := by
   induction L generalizing x with

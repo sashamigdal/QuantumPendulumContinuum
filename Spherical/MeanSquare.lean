@@ -58,15 +58,16 @@ private theorem vertexPhase_joint {N : ℕ} {δ : ℝ} (hd : 0 < δ ∧ δ < Rea
   simp [vertexTrace, vertexJoin, Nat.even_iff.mp he, vertexPair, vertexForward,
     fullStep_eq_step _ ⟨hd.1,hu⟩, phase_zero_field, pair]
 
-/-- The sum of the directions has a uniformly bounded second moment
-along every axis. There is no independence requirement on the steps. -/
-theorem directionSum_sq_bound {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
+/-- An unnormalized moment bound uniform down to zero diffusion time. -/
+theorem directionSum_sq_global :
     ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {δ : ℝ} (hs : 6 ≤ N) (hd : 0 < δ ∧ δ < Real.pi),
-      32 ≤ N → Even N → δ ≤ Real.pi/4 → a ≤ N*δ^2 → N*δ^2 ≤ t → ∀ e : Point,
-      (∫ X, (directionSum N e X)^2 ∂closedPathMeasure (Real.pi-δ) (source_angle hd) N hs) ≤ C := by
-  obtain ⟨C,hC,h⟩ := pair_trace_central ha ht
-  refine ⟨4*C,by positivity,?_⟩
-  intro N δ hs hd hN he hu hl hT e
+      32 ≤ N → Even N → δ ≤ Real.pi/4 → ∀ e : Point,
+      (∫ X, (directionSum N e X)^2 ∂closedPathMeasure (Real.pi-δ) (source_angle hd) N hs) ≤
+        C*(1+N*δ^2)^2 := by
+  obtain ⟨K,hK,h⟩ := pair_trace_global
+  refine ⟨4*K,by positivity,?_⟩
+  intro N δ hs hd hN he hu e
+  let C := K*(1+N*δ^2)^2
   let μ := closedPathMeasure (Real.pi-δ) (source_angle hd) N hs
   let u := (N:ℝ)⁻¹
   have hn : (1:ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
@@ -77,7 +78,7 @@ theorem directionSum_sq_bound {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
   have hb : ‖jointIntegral (Real.pi-δ) (source_angle hd) N hs (phaseDifference N e u)‖ ≤
       C*u^2 := by
     simp only [phaseDifference, map_sub, vertexPhase_joint hd he hs hu]
-    exact h hN hd.1 hu hl hT hv'
+    exact h hN hd.1 hu hv'
   have hi : Integrable (⇑(phaseDifference N e u)) μ :=
     (phaseDifference N e u).continuous.integrable_of_hasCompactSupport (.of_compactSpace _)
   have hj : Integrable (fun X => (directionSum N e X)^2) μ :=
@@ -95,7 +96,20 @@ theorem directionSum_sq_bound {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     at hineq
   apply le_of_mul_le_mul_left _ (sq_pos_of_pos hv)
   change u^2 * (∫ X, (directionSum N e X)^2 ∂μ) ≤ _
+  unfold C at hr
   linarith
+
+/-- The sum of the directions has a uniformly bounded second moment
+along every axis. There is no independence requirement on the steps. -/
+theorem directionSum_sq_bound {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {δ : ℝ} (hs : 6 ≤ N) (hd : 0 < δ ∧ δ < Real.pi),
+      32 ≤ N → Even N → δ ≤ Real.pi/4 → a ≤ N*δ^2 → N*δ^2 ≤ t → ∀ e : Point,
+      (∫ X, (directionSum N e X)^2 ∂closedPathMeasure (Real.pi-δ) (source_angle hd) N hs) ≤ C := by
+  obtain ⟨K,hK,h⟩ := directionSum_sq_global
+  refine ⟨K*(1+t)^2,by positivity,?_⟩
+  intro N δ hs hd hN he hu hl hT e
+  have := ha.trans_le hl
+  exact (h hs hd hN he hu e).trans (by gcongr)
 
 private def coordPoint (i : Fin 3) : Point := ⟨axis i, by simp⟩
 
@@ -117,6 +131,25 @@ private theorem radius_sq_le_one {δ : ℝ} (hd : 0 < δ) (hu : δ ≤ Real.pi/4
   rw [polygonRadius, sub_div, Real.sin_pi_div_two_sub, one_div]
   exact pow_le_one₀ (inv_nonneg.mpr (by linarith)) (inv_le_one_of_one_le₀ (by linarith))
 
+/-- The estimate holds for every positive diffusion time, with explicit growth. -/
+theorem polygonMean_sq_global :
+    ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {δ : ℝ} (hs : 6 ≤ N) (hd : 0 < δ ∧ δ < Real.pi),
+      32 ≤ N → Even N → δ ≤ Real.pi/4 →
+      (∫ X, ‖polygonMean (Real.pi-δ) X‖^2 ∂closedPathMeasure (Real.pi-δ) (source_angle hd) N hs)
+        ≤ C*(1+N*δ^2)^2/(N:ℝ)^2 := by
+  obtain ⟨C,hC,h⟩ := directionSum_sq_global
+  refine ⟨3*C,by positivity,?_⟩
+  intro N δ hs hd hN he hu
+  simp_rw [polygonMean_norm_sq]
+  rw [integral_const_mul, integral_finsetSum _ (fun _ _ => Continuous.integrable_of_hasCompactSupport
+    (by unfold directionSum; fun_prop) (.of_compactSpace _))]
+  refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum
+    (fun i _ => h hs hd hN he hu (coordPoint i))) (by positivity)).trans ?_
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+  rw [div_mul_eq_mul_div, mul_assoc (3:ℝ) C]
+  exact div_le_div_of_nonneg_right
+    (mul_le_of_le_one_left (by positivity) (radius_sq_le_one hd.1 hu)) (sq_nonneg _)
+
 /-- The unnormalized second moment of the physical polygon mean is
 O(1/N²), uniformly on compact positive diffusion-time intervals. -/
 theorem polygonMean_sq_bound {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
@@ -124,17 +157,10 @@ theorem polygonMean_sq_bound {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
       32 ≤ N → Even N → δ ≤ Real.pi/4 → a ≤ N*δ^2 → N*δ^2 ≤ t →
       (∫ X, ‖polygonMean (Real.pi-δ) X‖^2 ∂closedPathMeasure (Real.pi-δ) (source_angle hd) N hs)
         ≤ C/(N:ℝ)^2 := by
-  obtain ⟨C,hC,h⟩ := directionSum_sq_bound ha ht
-  refine ⟨3*C,by positivity,?_⟩
+  obtain ⟨C,hC,h⟩ := polygonMean_sq_global
+  refine ⟨C*(1+t)^2,by positivity,?_⟩
   intro N δ hs hd hN he hu hl hT
-  simp_rw [polygonMean_norm_sq]
-  rw [integral_const_mul, integral_finsetSum _ (fun _ _ => Continuous.integrable_of_hasCompactSupport
-    (by unfold directionSum; fun_prop) (.of_compactSpace _))]
-  refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum
-    (fun i _ => h hs hd hN he hu hl hT (coordPoint i))) (by positivity)).trans ?_
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
-  rw [div_mul_eq_mul_div]
-  exact div_le_div_of_nonneg_right
-    (mul_le_of_le_one_left (by positivity) (radius_sq_le_one hd.1 hu)) (sq_nonneg _)
+  have := ha.trans_le hl
+  exact (h hs hd hN he hu).trans (by gcongr)
 
 end Pendulum.Spherical

@@ -21,7 +21,7 @@ def gap : ℝ := 1/262144
 
 theorem gap_pos : 0 < gap := by norm_num [gap]
 
-private theorem low_gap (l : ℕ) (δ : ℝ) (hδ : 0 < δ) (hd : δ ≤ Real.pi/4)
+theorem low_gap (l : ℕ) (δ : ℝ) (hδ : 0 < δ) (hd : δ ≤ Real.pi/4)
     (h : (l:ℝ)*(l+1)*Real.sin (δ/2)^2 ≤ 1) :
     (p l δ)^2 + 3/20 * (l:ℝ)^2 * δ^2 ≤ 1 := by
   obtain ⟨h₁,h₂⟩ := p_low l δ h

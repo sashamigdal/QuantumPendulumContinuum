@@ -9,6 +9,7 @@ public import Spherical.Numerator
 public import Spherical.NoCutoff
 public import Spherical.ShortMean
 public import Spherical.TiltTraceResponse
+public import Spherical.Correlation
 
 /-!
 # Closed spherical walks and the quantum pendulum
@@ -30,7 +31,8 @@ bulk denominator is treated in physical_bulk_limit and
 physical_bulk_power_no_cutoff.
 
 For the two vorticities, vorticity_limit and vorticity_uniform treat
-separated marks. The integral in physical_contact_window_limit uses
-a continuous test supported inside the interval of separations and
-a compact range of positive scaled angles.
+separated marks. Theorem integrated_even_walk includes every distinct
+mark, the coincident subtraction and the full angular integrals.
+For the original unordered sums, conditional_correlation_limit gives
+N C_N(h) → C(h), including the case of zero lower angular cutoff.
 -/

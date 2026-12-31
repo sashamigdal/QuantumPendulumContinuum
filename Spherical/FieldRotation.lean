@@ -19,10 +19,10 @@ def spin (g : Frame) : Modes →ₗᵢ[ℂ] Modes :=
   fourier.toLinearIsometry.comp ((Lp.compMeasurePreservingₗᵢ ℂ (act g)
     (act_preserving g)).comp fourier.symm.toLinearIsometry)
 
-private def pull (g : Frame) (f : C(Point,ℂ)) : C(Point,ℂ) :=
+def pull (g : Frame) (f : C(Point,ℂ)) : C(Point,ℂ) :=
   ⟨fun x => f (act g x),f.continuous.comp (act_right _)⟩
 
-private theorem spin_apply (g : Frame) (f : C(Point,ℂ)) :
+theorem spin_apply (g : Frame) (f : C(Point,ℂ)) :
     spin g (transformC f) = transformC (pull g f) := by
   change fourier (Lp.compMeasurePreserving _ (act_preserving g)
     (fourier.symm (fourier (includeC f)))) = fourier (includeC _)
@@ -34,7 +34,7 @@ private theorem spin_apply (g : Frame) (f : C(Point,ℂ)) :
     includeC_ae (pull g f)] with x hx hy
   exact hx.trans hy.symm
 
-private theorem spin_inverse (g : Frame) (v : Modes) : spin g (spin g⁻¹ v) = v := by
+theorem spin_inverse (g : Frame) (v : Modes) : spin g (spin g⁻¹ v) = v := by
   induction v using transformC_dense.induction_on with
   | hp => exact isClosed_eq (by fun_prop) continuous_id
   | ih f =>

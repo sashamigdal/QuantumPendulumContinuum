@@ -99,17 +99,15 @@ private theorem smooth_increment (ha : 0 < a) (hN : 32 ≤ N) (hd : 0 < δ)
   have hh := pair_pow_increment (k := k/2) hd hu hv (by omega) ht
   linarith [mul_le_mul_of_nonneg_right hh hm]
 
-/-- A loop of positive bounded diffusion time has a uniform quadratic
-bound on the second difference of its characteristic function. -/
-theorem pair_trace_central {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {δ u : ℝ}, 32 ≤ N → 0 < δ → δ ≤ Real.pi/4 →
+private def curvatureBound (a t : ℝ) :=
+  2*(smoothSize a)^2*(48*t + 2*(28*t)^2) + 2*(2*smoothSize a*(28*t))^2
+
+private theorem pair_trace_explicit {a t : ℝ} (ha : 0 < a) :
+    ∀ {N : ℕ} {δ u : ℝ}, 32 ≤ N → 0 < δ → δ ≤ Real.pi/4 →
       a ≤ N*δ^2 → N*δ^2 ≤ t → |u| ≤ 1 →
       ‖(diagonalTrace (pair δ u ^ (N/2)) - diagonalTrace (pair δ 0 ^ (N/2))) -
-        (diagonalTrace (pair δ 0 ^ (N/2)) - diagonalTrace (pair δ (-u) ^ (N/2)))‖ ≤ C*u^2 := by
+        (diagonalTrace (pair δ 0 ^ (N/2)) - diagonalTrace (pair δ (-u) ^ (N/2)))‖ ≤ curvatureBound a t*u^2 := by
   let M := smoothSize a
-  let B := 48*t + 2*(28*t)^2
-  have hm : 0 < M := smooth_pos ha
-  refine ⟨2*M^2*B + 2*(2*M*(28*t))^2, by unfold B; positivity, ?_⟩
   intro N δ u hN hd hu hl hT hv
   let j := N/4
   let k := N/2-j
@@ -143,7 +141,42 @@ theorem pair_trace_central {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     (pair_pow_central hd hu hv hk' hT) (sq_nonneg _))
   refine (norm_add_le_of_le (norm_add_le_of_le (norm_add_le_of_le hL hR) (hx u hv))
     hn).trans_eq ?_
-  unfold M B
+  unfold M curvatureBound
   ring
+
+/-- A loop of positive bounded diffusion time has a uniform quadratic
+bound on the second difference of its characteristic function. -/
+theorem pair_trace_central {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {δ u : ℝ}, 32 ≤ N → 0 < δ → δ ≤ Real.pi/4 →
+      a ≤ N*δ^2 → N*δ^2 ≤ t → |u| ≤ 1 →
+      ‖(diagonalTrace (pair δ u ^ (N/2)) - diagonalTrace (pair δ 0 ^ (N/2))) -
+        (diagonalTrace (pair δ 0 ^ (N/2)) - diagonalTrace (pair δ (-u) ^ (N/2)))‖ ≤ C*u^2 := by
+  have := smooth_pos ha
+  exact ⟨curvatureBound a t, by unfold curvatureBound; positivity, pair_trace_explicit ha⟩
+
+/-- At diffusion time t the factor 1/t from smoothing cancels against the
+factor t in the second difference. This includes arbitrarily short times. -/
+theorem pair_trace_global :
+    ∃ C : ℝ, 0 < C ∧ ∀ {N : ℕ} {δ u : ℝ}, 32 ≤ N → 0 < δ → δ ≤ Real.pi/4 → |u| ≤ 1 →
+      ‖(diagonalTrace (pair δ u ^ (N/2)) - diagonalTrace (pair δ 0 ^ (N/2))) -
+        (diagonalTrace (pair δ 0 ^ (N/2)) - diagonalTrace (pair δ (-u) ^ (N/2)))‖ ≤
+        C*(1+N*δ^2)^2*u^2 := by
+  have hg := gap_pos
+  refine ⟨(2+448/gap)*9504,by positivity,?_⟩
+  intro N δ u hn hd hu hv
+  have hn' : (0:ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  let t := (N:ℝ)*δ^2
+  have ht : 0 < t := by unfold t; positivity
+  refine (pair_trace_explicit ht hn hd hu le_rfl le_rfl hv).trans
+    (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
+  calc
+    curvatureBound t t = (2*t+448/gap)*(96+9408*t) := by
+      unfold curvatureBound smoothSize
+      simp only [mul_pow, Real.sq_sqrt (show 0 ≤ 2 + 448 / (gap*t) by positivity)]
+      field_simp
+      ring
+    _ ≤ ((2+448/gap)*(1+t)) * (9504*(1+t)) := by
+      gcongr <;> nlinarith [show 0 ≤ 448/gap*t by positivity]
+    _ = _ := by unfold t; ring
 
 end Pendulum.Spherical
