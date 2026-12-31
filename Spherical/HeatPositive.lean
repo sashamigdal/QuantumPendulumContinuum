@@ -302,4 +302,11 @@ theorem returnKernel_approx (f : C(Point,ℂ)) :
   have hm : dist (g x) (T g) < ε/3 := he' x
   linarith
 
+/-- An exact heat multiplier at positive time, in physical coordinates. -/
+theorem returnKernel_mode (s : ℝ) (hs : 0 < s) (x : Point) (i : ℕ) :
+    (∫ z, returnKernel s (x,z) * mode i z ∂uniform) =
+      (freeHeat (4*s) i.sqrt : ℂ) * mode i x := by
+  simp_rw [returnKernel_symm s hs x]
+  exact test_mode s hs x i
+
 end Pendulum.Spherical

@@ -10,6 +10,8 @@ public import Spherical.NoCutoff
 public import Spherical.ShortMean
 public import Spherical.TiltTraceResponse
 public import Spherical.Correlation
+public import Spherical.BrownianLoop
+public import Spherical.SharpPair
 
 /-!
 # Closed spherical walks and the quantum pendulum
@@ -26,7 +28,11 @@ are geometric_uniform and vertex_uniform.
 
 The rotor is characterized by rotor_duhamel, rotor_unique, rotor_add
 and rotor_generator. The single-arc limit is block_limit.
-The trace bounds are feynman_kac and ratio_envelope. The integrated
+The comparison with the free pair in S38.22 is pair_domination and
+pair_norm_sharp. The trace bounds are feynman_kac and ratio_envelope.
+Theorem brownian_loop_formula_axis gives the two occupation integrals
+of Theorem 6.7(b) on a continuous spherical loop. The corresponding
+finite walk convergence is midpoint_brownian_limit. The integrated
 bulk denominator is treated in physical_bulk_limit and
 physical_bulk_power_no_cutoff.
 

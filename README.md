@@ -1,8 +1,8 @@
 # The two-arc continuum limit of a closed spherical walk
 
-Lean proves the continuum limits of the [midpoint](Spherical/GeometricLimit.lean) and [vertex](Spherical/VertexLimit.lean) observables on the unit two-sphere for every real field. It constructs the [closed path measure](Spherical/PathLimit.lean) at finite length and proves the [two-vorticity limit at separated marks](Spherical/Vorticity.lean). For even walks and fixed real $h\ne0$, it proves the [integrated correlation limit](Spherical/Correlation.lean) $N C_N(h)\to C(h)$ of Theorem S38.20, including the case of zero lower angular cutoff. These concrete theorems require no estimates or operator identifications as assumptions.
+Lean proves the continuum limits of the [midpoint](Spherical/GeometricLimit.lean) and [vertex](Spherical/VertexLimit.lean) observables on the unit two-sphere for every real field. It identifies the limiting midpoint ratio with the [Brownian loop expectation](Spherical/BrownianLoop.lean) and proves the [two-step comparison in Eq. S38.22](Spherical/SharpPair.lean). It constructs the [closed path measure](Spherical/PathLimit.lean) at finite length and proves the [two-vorticity limit at separated marks](Spherical/Vorticity.lean). For even walks and fixed real $h\ne0$, it proves the [integrated correlation limit](Spherical/Correlation.lean) $N C_N(h)\to C(h)$ of Theorem S38.20, including the case of zero lower angular cutoff. These concrete theorems require no estimates or operator identifications as assumptions.
 
-The source is Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5, the corollary on endpoint phases, Propositions S38.18–19 and Theorem S38.20. The original five conditional comparison statements are listed separately below.
+The source is Theorem 6.7(a–c) of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5, the corollary on endpoint phases, Propositions S38.18–19 and Theorem S38.20. The five original statements and six harmonic comparison statements are listed below.
 
 Let the walk have $N$ steps and the marks be $m$ steps apart. Write $\delta=\pi-\beta$ and $y=1-x$. Take any sequence with $N\to\infty$ through even integers and
 
@@ -31,6 +31,23 @@ The free trace is evaluated in Lean. The constant harmonic contributes one, so t
 $$
 Z(0)=\sum_{\ell\ge0}(2\ell+1)e^{-\xi^2\ell(\ell+1)/4}\ge1.
 $$
+
+## Brownian loop representation
+
+For Theorem 6.7(b), fix a unit vector $e$ and put $T=\xi^2$. Lean [constructs a continuous process](Spherical/LoopProcess.lean) $n_s$ on the sphere, starting uniformly and returning to its starting point at time $T$. With $\Theta_s=\arccos(e\cdot n_s)$, [brownian_loop_sin_sq](Spherical/BrownianLoop.lean) proves
+
+$$
+\frac{Z(h)}{Z(0)}=\mathbb E\!\left[\exp\!\left(
+-\int_0^{xT}\frac{h^2}{64x^2}\sin^2\Theta_s\,ds
+-\int_{xT}^{T}\frac{h^2}{64y^2}\sin^2\Theta_s\,ds
+\right)\right].
+$$
+
+The same probability space and process work for every $0<x<1$, real $h$ and direction $e$ at fixed $T>0$. `brownian_loop_formula_axis` includes integrability of the weight. `midpoint_brownian_limit` gives convergence from the finite ratio directly to this expectation.
+
+The [free heat kernel](Spherical/LoopKernel.lean) acts on degree $\ell$ by $e^{-s\ell(\ell+1)/4}$. `Loop.generator_mode` computes its right derivative at zero on each harmonic, giving the generator $\Delta_{S^2}/4$. The [finite-dimensional distributions](Spherical/LoopMesh.lean) multiply successive kernels, including the last transition back to the initial point, and divide by the diagonal kernel $Z(0)$. Lean proves consistency under deletion of times and [constructs the probability law](Spherical/LoopLaw.lean). A [fourth moment estimate](Spherical/LoopMoment.lean) and [dyadic argument](Spherical/LoopContinuous.lean) give a continuous version.
+
+For each finite partition, [joint_trace](Spherical/LoopObs.lean) identifies the weighted expectation with an ordered trace after multiplication by $Z(0)$. The [product formula](Spherical/Trotter.lean) gives Hilbert–Schmidt convergence on each arc and convergence of the paired trace. The [limit of the sampled weights](Spherical/LoopGridFK.lean) yields the two occupation integrals.
 
 ## Vertex observable and the two parities
 
@@ -112,7 +129,19 @@ The reverse coefficient is given by the adjoint. Lean proves that $Z$ is a self-
 
 **How the estimates enter.** The proof of §§S38.6–11 follows a different route in several places. The [Jacobi energy argument](Spherical/High.lean) gives sufficient constants without invoking the sharp Bernstein inequality. The [smoothing proof](Spherical/Layers.lean) decomposes a decreasing diagonal bound into projections of rank $L^2$. The [commutator estimates](Spherical/Commutator.lean) and [second variation](Spherical/VariationLimit.lean) identify the potential. A [discrete Dyson expansion](Spherical/DysonStrong.lean) with a factorial remainder proves strong convergence. This avoids the fourth-derivative estimate on sampled heat orbits. The [trace calculus](Spherical/Calculus.lean) then promotes strong convergence to Hilbert–Schmidt and trace convergence. There is no finite-dimensional truncation in the statement.
 
-There is also a separate [geometric proof](Spherical/MirrorL2.lean) of the bound $(|b|+b^2/2)\delta^2$ in §S38.8(a). It uses [mirror invariance of the two angles](Spherical/MirrorAngles.lean) and compares the sphere input norm with the output norm on uniformly rotated frames. The main spectral proof is independent of that calculation.
+## The two-step estimate in Eq. S38.22
+
+For $0<\delta\le\pi/4$, $b\in\mathbb R$ and every $\psi\in L^2(S^2)$, put $c_b=|b|+b^2/2$. [pair_domination and pair_norm_sharp](Spherical/SharpPair.lean) prove
+
+$$
+\left|(\widetilde P_{b,\delta}-T_\delta^2)\psi\right|
+\le c_b\,\delta^2 T_\delta^2|\psi|\quad\text{almost everywhere},
+\qquad
+\left\|\widetilde P_{b,\delta}-T_\delta^2\right\|
+\le c_b\,\delta^2.
+$$
+
+The [mirror symmetry of the two steps](Spherical/MirrorAngles.lean) gives the [pointwise estimate on continuous functions](Spherical/SharpPairContinuous.lean). Density and closedness of the order on real $L^2$ extend it to every input. The modulus is taken on the sphere before the two averages. `pair_domination_rep` spells out those averages for any representative. [SphereTransfers](SphereTransfers.lean) gives both inequalities for the harmonic operators as well.
 
 ## Two vorticities at separated marks
 
@@ -200,7 +229,7 @@ $$
 
 ## The original five comparison statements
 
-The independent [Challenge](Challenge.lean) and the [Solution](Solution.lean) use the namespace `PendulumContinuum`. The source numbers below refer to revision 87. These five Palomar targets retain their original abstract hypotheses. The concrete results above are a separate Lean library in this repository.
+The independent [Challenge](Challenge.lean) and the [Solution](Solution.lean) use the namespace `PendulumContinuum`. The source numbers below refer to revision 87. The first five targets retain their original statements. The operator estimates are hypotheses in the abstract argument and conclusions in the concrete spherical models.
 
 | Declaration | Result | Source |
 | --- | --- | --- |
@@ -211,6 +240,21 @@ The independent [Challenge](Challenge.lean) and the [Solution](Solution.lean) us
 | `field_limit` | The finite field on an arc tends to $h/(2x)$ for a positive limiting fraction $x$. | Eqs. (S38.8) and (S38.14) |
 
 The last two results are scalar limits independent of the operator hypotheses. The single-block results allow any step sequence tending to zero under the stated estimates. For the walk the positive limiting scaled angle ensures that $\delta$ is eventually positive.
+
+## Six additional harmonic comparison statements
+
+[Harmonic](Harmonic.lean) defines the operators on square-summable coefficients. [Sphere](Sphere.lean) builds the heat family from bounded Laplacian cutoffs and controls the one-pair error along that heat orbit. This proof shares the Legendre and smoothing results with the Dyson proof. The following six targets are in `PendulumContinuum`.
+
+| Declaration | Result |
+| --- | --- |
+| `harmonic_model` | The coefficient operators have their prescribed actions, and the bounded heat approximations converge strongly. |
+| `sphere_pair_bound` | For $|b|\le B$ the operator error is at most $(4B+11B^2+14B^3+13B^4)\delta^2$. This weaker bound suffices for convergence. |
+| `sphere_estimates` | The harmonic operators satisfy the abstract trace calculus and the analytic estimates. |
+| `sphere_block_limit` | Each long product converges in Hilbert–Schmidt norm. |
+| `sphere_limit` | The two traces and the ratio converge under the scaling conditions alone. |
+| `free_pairing` | The free trace equals the harmonic sum with multiplicities $2\ell+1$. |
+
+[Agreement of the operators](Sphere/Agree.lean) identifies the cutoff heat limit with the Dyson rotor at every nonnegative time. [OnSphere](Sphere/OnSphere.lean) identifies the finite trace with the walk. [SphereTransfers](SphereTransfers.lean) applies the harmonic estimates to the Dyson rotor and the geometric proofs of Theorem 6.7(b) and Eq. S38.22 to the harmonic model. These transfers and the two new results are checked separately from the eleven comparison targets.
 
 ## The finite midpoint and free traces
 
@@ -279,7 +323,9 @@ The project uses Lean and Mathlib 4.37.1. With Git and elan installed, run the f
 
 ```sh
 lake exe cache get
-lake build Spherical
+lake build Spherical Challenge Solution SphereTransfers
+lake env lean Examples/Audit.lean
+lake env lean Examples/HarmonicAudit.lean
 lake env lean Examples/Midpoint.lean
 lake env lean Examples/Vertex.lean
 lake env lean Examples/Correlation.lean
@@ -291,11 +337,21 @@ lake env lean Examples/Correlation.lean
 
 [Examples/Correlation.lean](Examples/Correlation.lean) takes $N=2(n+3)$ and $\rho(\beta)=(q+1)(\pi-\beta)^q/\pi^{q+1}$. It proves that this is a probability density and checks the full correlation limit for every integer $0\le q<5$.
 
-[Examples/Audit.lean](Examples/Audit.lean) lists the 440 results checked in the spherical proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
+[Examples/Audit.lean](Examples/Audit.lean) checks the axiom dependencies of 493 declarations in the spherical development. [Examples/HarmonicAudit.lean](Examples/HarmonicAudit.lean) checks another 42, including the eleven comparison results, agreement and transfers. For a shorter check, run
 
 ```sh
 lake env lean --stdin <<'EOF'
 import Spherical
+import SphereTransfers
+#print axioms Pendulum.Spherical.Loop.process_spec
+#print axioms Pendulum.Spherical.Loop.generator_mode
+#print axioms Pendulum.Spherical.brownian_loop_sin_sq
+#print axioms Pendulum.Spherical.midpoint_brownian_limit
+#print axioms Pendulum.Spherical.pair_domination
+#print axioms Pendulum.Spherical.pair_norm_sharp
+#print axioms Pendulum.Harmonic.Transfer.brownian_loop_formula
+#print axioms Pendulum.Harmonic.Transfer.pair_domination
+#print axioms Pendulum.Harmonic.Transfer.pair_norm_sharp
 #print axioms Pendulum.Spherical.spherical_averaging
 #print axioms Pendulum.Spherical.spherical_multiplication
 #print axioms Pendulum.Spherical.closed_walk_identification
@@ -325,12 +381,12 @@ import Spherical
 EOF
 ```
 
-The original targets build with `lake build Challenge Solution`. [Examples/Scalar.lean](Examples/Scalar.lean) instantiates the hypotheses on the complex line with identity operators and a genuine scalar trace. It takes $N=2(n+1)$, $m=n+1$ and $\delta=1/\sqrt N$, so the separation alternates between even and odd. This checks that the assumptions can hold together. The example is independent of the proof of the general theorem.
+The eleven targets build with `lake build Challenge Solution`. [Examples/Scalar.lean](Examples/Scalar.lean) instantiates the hypotheses on the complex line with identity operators and a genuine scalar trace. It takes $N=2(n+1)$, $m=n+1$ and $\delta=1/\sqrt N$, so the separation alternates between even and odd. This checks that the assumptions can hold together. The example is independent of the proof of the general theorem.
 
-The five `sorry` bodies in the independent Challenge are intentional comparison targets. The solution and its dependencies contain no proof holes. [comparator.json](comparator.json) allows only `propext`, `Classical.choice` and `Quot.sound`. On Linux with bubblewrap available, run the comparison in a fresh checkout.
+The eleven `sorry` bodies in the independent Challenge are intentional comparison targets. The solution and its dependencies contain no proof holes. [comparator.json](comparator.json) allows only `propext`, `Classical.choice` and `Quot.sound`. On Linux with bubblewrap available, run the comparison in a fresh checkout.
 
 ```sh
 lake comparator --config=comparator.json --paranoid
 ```
 
-Alexander Migdal supplied the physical formulation and directed the work. The original Lean 4.19.0 development is in `lean/Pendulum.lean` in [revision 87 on Zenodo](https://zenodo.org/records/25692833). OpenAI Codex assisted with the original formalization and prepared the port, the scaling and comparison proofs, the spherical-harmonic and geometric proofs and the examples. [formalization.yaml](formalization.yaml) records the scope and local checks. Distributed under the [Apache License 2.0](LICENSE).
+Alexander Migdal supplied the physical formulation and directed the work. The original Lean 4.19.0 development is in `lean/Pendulum.lean` in [revision 87 on Zenodo](https://zenodo.org/records/25692833). OpenAI Codex assisted with the original formalization and prepared the port, the scaling and comparison proofs, the spherical-harmonic and geometric proofs and the examples. Claude Fable 5.2 contributed the harmonic cutoff proof, its six comparison statements and its agreement proofs. Codex integrated these with the Dyson proof, extended the two-step estimate to all of $L^2$ and constructed the continuous Brownian loop and its Feynman–Kac formula. [formalization.yaml](formalization.yaml) records the scope and local checks. Distributed under the [Apache License 2.0](LICENSE).

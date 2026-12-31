@@ -1,20 +1,16 @@
 version: "v0.4"
 
 project:
-  name: "The two-arc continuum limit of a closed spherical walk under operator estimates"
+  name: "The two-arc continuum limit of a closed spherical walk"
   description: >-
-    Consider even walk lengths N tending to infinity, mark separations
-    m with m/N tending to x in (0,1), steps δ with √N δ tending to ξ > 0
-    and real sources tending to h. Under a local pair estimate, free
-    harmonic and smoothing bounds, and trace and phase hypotheses, the
-    finite midpoint trace tends to the pairing of the two limiting heat
-    operators at times ξ²x and ξ²(1−x) with fields h/(2x) and −h/(2(1−x)).
-    The free pairing tends to its zero-field counterpart. Assuming this
-    limiting denominator is nonzero, the finite denominators are eventually
-    nonzero and the normalized traces converge to the ratio. Either parity
-    of the separation is allowed and may vary along the sequence.
-    The proof derives the single-arc limit in the supplied operator size
-    and an eventual bound on the high-degree tail for each fixed cutoff.
+    Let even lengths N tend to infinity, m/N tend to x in (0,1), √N δ
+    tend to ξ > 0 and the real sources tend to h. The midpoint trace
+    tends to the trace of the two heat operators at times ξ²x and
+    ξ²(1−x) with fields h/(2x) and −h/(2(1−x)). The free limit is at
+    least one. Both traces and their ratio converge for either parity
+    of the separation. The harmonic proof verifies the operator
+    hypotheses in the abstract limit. The geometric proof identifies
+    the finite walk and the Brownian loop expectation on the sphere.
   authors:
     - name: "Alexander Migdal"
       orcid: "https://orcid.org/0000-0003-2987-0897"
@@ -31,16 +27,18 @@ sources:
     id: "arXiv:2607.05745"
     type: paper
     location: >-
-      Section 6.9, Theorem 6.7(a), equation (6.18), and Section 17.5.
+      Section 6.9, Theorem 6.7(a–c), and Section 17.5.
       Supplement (anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5,
-      the endpoint phase corollary, the shorter argument in Section S38.11
+      the endpoint phase corollary, Lemma S38.14(a), equation (S38.22),
+      the shorter argument in Section S38.11
       and Section S38.17.
     relationship: formalizes
     note: >-
-      Numbering follows arXiv v9, revision 87. The selected result is
-      the sequential operator limit with explicit analytic hypotheses.
-      The additional Spherical library proves
-      the geometric realization and uniformity on compact sets. It also
+      Numbering follows arXiv v9, revision 87. Five comparison targets
+      give the abstract argument and scalar limits. Six more prove the
+      harmonic model and its limit. The Spherical library proves the
+      geometric realization, compact uniformity, the free Brownian loop
+      formula and the pointwise and norm bounds of S38.22. It also
       treats (S8.7), (S36.3), Corollary S38.6, Remarks S38.8–9,
       Propositions S38.18–19 and Theorem S38.20.
 
@@ -63,8 +61,11 @@ status:
     conversion. The operator statements assume the analytic estimates
     specified in Calculus, Estimates and, for the two-arc limit, Mark
     and Gauge. The scalar limits are independent of these data.
-    Uniform convergence, odd total length, the two vorticity insertions
-    and angular integration are outside the selected statements.
+    Six further comparison statements prove the harmonic model,
+    a norm comparison sufficient for convergence, the analytic estimates,
+    single-block and two-arc limits and the value of the free pairing.
+    The harmonic limit requires only the walk scaling and domain conditions.
+    The eleven comparison targets concern sequential limits and their inputs.
     The separate Spherical library proves the sequential and compact-uniform
     limits for the midpoint and vertex integrals. It constructs a unitary
     harmonic basis on the sphere, identifies the averaging and multiplication
@@ -78,7 +79,14 @@ status:
     At π the angle density satisfies ρ(π−δ) ∼ a δ^q with a > 0 and q > −1.
     When the lower cutoff is zero, ρ(β) = O(β^p) at zero with p > −1 and
     q < 5+4p suffices. For the bulk alone the range is q < 9+4p.
-    These theorems are outside the five original comparator targets.
+    For Theorem 6.7(b) the library constructs a continuous free loop
+    from the Δ/4 heat kernel and proves the normalized two-arc formula
+    with arbitrary unit axis. For S38.22 it proves the almost-everywhere
+    inequality for each L² input and the operator norm bound with the
+    coefficient |b| + b²/2. SphereTransfers carries both results over
+    to the harmonic model. The geometric results, the loop construction,
+    S38.22 with the paper's coefficient and the transfers are checked
+    separately from the eleven comparison targets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -103,14 +111,26 @@ automation:
         the compact-uniform extension, the independent mirror estimate,
         the spherical transform, the heat-regularized path integral, the
         closed path measure, the endpoint phase limits, the two-vorticity
-        estimates and the integrated conditional correlation.
+        estimates and the integrated conditional correlation. Integrated
+        the two proofs, proved transfers between them, the full two-step
+        comparison in S38.22 and the Brownian loop representation with
+        both occupation integrals in Theorem 6.7(b).
+    - method: agent
+      models: ["Claude Fable 5.2"]
+      framework: "Claude (Anthropic)"
+      tool_setup: >-
+        Contributed Harmonic.lean and the Sphere modules, including the
+        bounded cutoff construction of the heat family, the local error
+        and the six harmonic comparison statements. Used the Legendre
+        and smoothing bounds in Spherical. Proved agreement with the
+        geometric development in Sphere.Agree and Sphere.OnSphere.
   notes: >-
     Alexander Migdal supplied the physical formulation, directed the
     original work and requested the continuum-limit repository.
 
 fidelity:
   divergences: >-
-    In the five selected statements the ambient space is a nontrivial
+    In the five original statements the ambient space is a nontrivial
     complex normed space. Calculus
     gives the inequalities used for the Hilbert–Schmidt norm and trace
     pairing. K is a supplied operator family, continuous on each test
@@ -138,27 +158,28 @@ fidelity:
     Below N^(−R) a separate absolute bound suffices after integration.
     The finite correlation uses the rescaled pair weight and divides
     the two angular averages only after each has been integrated.
+    The six harmonic statements define operators by their action on
+    coefficients and heat evolution by a strong limit. The harmonic_model
+    theorem proves existence for the required parameters. The harmonic
+    proof uses the free decay constant 2⁻¹⁸ and a polynomial norm bound
+    for the pair. The exact coefficient in S38.22 is established in
+    Spherical.SharpPair and transferred in SphereTransfers. The Brownian
+    loop is specified by its continuous paths and heat-kernel joint laws.
+    The generator is expressed spectrally on the spherical harmonics.
 
 review:
   status: "self-assessed"
   notes: >-
-    The hypotheses, fields, signs, ordering and parity conventions were
-    compared with the source paper and Supplement S38. Lean 4.37.1
-    compiled the proof modules and the independent Challenge. Lake
-    Comparator accepted all five statements and the allowed axioms
-    in paranoid mode with a separately exported Challenge. All six
-    bundled checkers succeeded locally on macOS without a Linux sandbox.
-    A scalar example instantiates the assumptions with alternating
-    separation parity. The subsequent documentation review compared
-    all five statements with the paper and checked that edits to the
-    Lean files affected only comments. The separate Spherical library
-    builds on Lean 4.37.1. Lean reported only the three listed axioms for
-    440 selected results including the integrated even-walk theorem,
-    the bulk limit at zero cutoff and the conditional correlation. Their
-    export passed con-ron in verified mode and the independent check of
-    the exported axiom signatures. The six-checker
-    comparison above pertains to the original five targets.
-    No independent human review is claimed.
+    Checked the parameter domains, signs, time scales, normalization
+    and parity conventions against the article and Supplement S38.
+    Built with Lean 4.37.1 on macOS. Lake Comparator accepted the eleven
+    statements and the allowed axioms in paranoid mode using separate
+    exports of Challenge and Solution. All six bundled checkers passed.
+    The two audit files check 493 spherical and 42 additional declarations.
+    The combined export passed con-ron in verified mode and an independent
+    comparison of the three axiom signatures with Lean Init.
+    Local checks used no Linux sandbox. No independent human review
+    or registry acceptance is claimed.
 
 alignment:
   namespace: "PendulumContinuum"
@@ -183,3 +204,27 @@ alignment:
       lean: "PendulumContinuum.field_limit"
       module: "Solution"
       note: "For an arc fraction tending to x > 0, δ tending to zero and source tending to h, the field tends to h/(2x)."
+    - source: "Section S38.1, Lemma S38.1(b) and the definition of the heat operators, in harmonic coordinates"
+      lean: "PendulumContinuum.harmonic_model"
+      module: "Solution"
+      note: "The free step for 0 < δ ≤ π/4, cos Θ, the cut Laplacian and the cutoffs are bounded operators with the prescribed action on coefficients, and the exponentials of the cut operators converge strongly to the heat operator for every field and every time s ≥ 0."
+    - source: "Lemma S38.14(a), equation (S38.22)"
+      lean: "PendulumContinuum.sphere_pair_bound"
+      module: "Solution"
+      note: "For |b| ≤ B and 0 < δ ≤ π/4 the gauged pair differs from the free pair by at most (4B + 11B² + 14B³ + 13B⁴) δ² in the operator norm. The bound is weaker than S38.22. The exact inequality is proved separately in SphereTransfers."
+    - source: "Sections S38.6–11"
+      lean: "PendulumContinuum.sphere_estimates"
+      module: "Solution"
+      note: "The Hilbert–Schmidt class, its norm, the harmonics, the cutoffs with L² retained columns and the trace pairing form a Calculus, and the gauged pairs satisfy Estimates against the free pairs with the heat family as the reference orbit."
+    - source: "Theorem S38.5, equation (S38.15)"
+      lean: "PendulumContinuum.sphere_block_limit"
+      module: "Solution"
+      note: "For the harmonic model the product of r gauged pairs converges to the heat operator in the Hilbert–Schmidt norm when δ tends to zero through positive values, the fields converge and 2rδ² tends to a positive time."
+    - source: "Theorem 6.7(a), equation (6.18), and Theorem S38.4, sequential part"
+      lean: "PendulumContinuum.sphere_limit"
+      module: "Solution"
+      note: "For the harmonic model both traces converge, the free trace is eventually nonzero and the normalized trace converges, under the scaling hypotheses alone and for either parity of the separation."
+    - source: "Theorem S38.4, the value of Z₀(ξ)"
+      lean: "PendulumContinuum.free_pairing"
+      module: "Solution"
+      note: "The limiting free pairing equals the sum of exp(−ξ² l(l+1)/4) over the harmonics, where the degree l occurs 2l + 1 times."

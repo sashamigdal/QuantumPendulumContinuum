@@ -3,6 +3,10 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Operator.Mul
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Normed.Lp.lpSpace
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Continuum limit of two arcs of an even spherical walk
@@ -14,8 +18,12 @@ h₀/(2x) and −h₀/(2(1−x)). The free trace tends to the zero-field pairing
 assumed nonzero. The ratio of the traces tends to the ratio of the pairings.
 
 The finite products include both possible parities of m. The source is
-Theorem S38.4, with the analytic inputs of §§S38.11 and S38.17. The spherical
-realization of the operators and the finite walk identities are external.
+Theorem S38.4, with the analytic inputs of §§S38.11 and S38.17.
+
+The last six statements concern the spherical walk in harmonic coordinates.
+There the estimates are proved, and the limit holds with no analytic
+hypothesis. Sphere.Agree, Sphere.OnSphere and SphereTransfers prove the
+identifications on the sphere and the finite walk identities separately.
 -/
 
 @[expose] public section
@@ -128,6 +136,131 @@ def heatTrace (H : Calculus E) (K : ℝ → ℝ → (E →L[ℂ] E)) (x ξ h₀ 
   H.form (K (h₀ / (2*x)) (ξ^2*x)) (K (-h₀ / (2*(1-x))) (ξ^2*(1-x)))
 
 end Pendulum
+
+namespace Pendulum.Harmonic
+open Filter Topology
+open scoped ENNReal
+
+/-- The exponent two of the space of square summable sequences is at least one. -/
+instance modesExponent : Fact ((1 : ℝ≥0∞) ≤ ((2 : ℕ) : ℝ≥0∞)) :=
+  ⟨Nat.one_le_cast.mpr one_le_two⟩
+
+/-- Coefficients of a function on the sphere in an orthonormal basis of
+spherical harmonics whose axis is the direction of the field. The harmonic
+with index i has degree l = ⌊√i⌋ and order m = i − l² − l. Thus the degrees
+below L occupy the first L² places. -/
+abbrev Modes := lp (fun _ : ℕ => ℂ) ((2 : ℕ) : ℝ≥0∞)
+
+/-- The harmonic with index i. -/
+def basis (i : ℕ) : Modes := lp.single ((2 : ℕ) : ℝ≥0∞) i 1
+
+open Classical in
+/-- The bounded operator that acts on the coefficients in the prescribed
+way. It is zero if no bounded operator does so. -/
+def ofCoord (F : Modes → ℕ → ℂ) : Modes →L[ℂ] Modes :=
+  if h : ∃ A : Modes →L[ℂ] Modes, ∀ v i, A v i = F v i then h.choose else 0
+
+/-- The Legendre polynomial of degree l at the point c, by the recurrence
+(l + 2) P_{l+2} = (2l + 3) c P_{l+1} − (l + 1) P_l. -/
+def legendre : ℕ → ℝ → ℝ
+  | 0, _ => 1
+  | 1, c => c
+  | l + 2, c =>
+    (((2 * l + 3 : ℕ) : ℝ) * c * legendre (l + 1) c - ((l + 1 : ℕ) : ℝ) * legendre l c) /
+      ((l + 2 : ℕ) : ℝ)
+
+/-- One free step of the angle δ in the slow directions. It multiplies the
+harmonics of degree l by P_l(cos δ). -/
+def step (δ : ℝ) : Modes →L[ℂ] Modes :=
+  ofCoord fun v i => (legendre i.sqrt (Real.cos δ) : ℂ) * v i
+
+/-- The harmonic of the same order and of the next degree. -/
+def up (i : ℕ) : ℕ := i + 2 * i.sqrt + 2
+
+/-- The harmonic of the same order and of the previous degree, if there is one. -/
+def down (i : ℕ) : ℕ := i - 2 * i.sqrt
+
+/-- The matrix element of cos Θ between the harmonic i, of degree l and
+order m, and the harmonic `up i`. Its square is ((l+1)² − m²)/((2l+1)(2l+3)). -/
+def raise (i : ℕ) : ℝ :=
+  Real.sqrt ((((i - i.sqrt ^ 2 + 1) * ((i.sqrt + 1) ^ 2 - i) : ℕ) : ℝ) /
+    (((2 * i.sqrt + 1) * (2 * i.sqrt + 3) : ℕ) : ℝ))
+
+/-- The matrix element of cos Θ between the harmonic j, of degree l and
+order m, and the harmonic `down j`. Its square is (l² − m²)/((2l−1)(2l+1)).
+It vanishes if the previous degree does not contain the order m. -/
+def lower (j : ℕ) : ℝ :=
+  Real.sqrt ((((j - j.sqrt ^ 2) * (j.sqrt ^ 2 + 2 * j.sqrt - j) : ℕ) : ℝ) /
+    (((2 * j.sqrt - 1) * (2 * j.sqrt + 1) : ℕ) : ℝ))
+
+/-- Multiplication by cos Θ, where Θ is the polar angle from the axis of the field. -/
+def cosTheta : Modes →L[ℂ] Modes :=
+  ofCoord fun v i => (lower i : ℂ) * v (down i) + (raise i : ℂ) * v (up i)
+
+/-- The phase factor exp(i b cos Θ / 2). -/
+def phase (b : ℝ) : Modes →L[ℂ] Modes :=
+  NormedSpace.exp ((Complex.I * ((b / ((2 : ℕ) : ℝ) : ℝ) : ℂ)) • cosTheta)
+
+/-- The pair of steps in the gauge of the field b, as in (S38.10). -/
+def pair (b δ : ℝ) : Modes →L[ℂ] Modes :=
+  (phase b * step δ * phase (-b)) * (phase (-b) * step δ * phase b)
+
+/-- The operator −Δ/4 with its eigenvalue l(l+1)/4 replaced above the degree n
+by the value at n. -/
+def laplaceCut (n : ℕ) : Modes →L[ℂ] Modes :=
+  ofCoord fun v i =>
+    ((min (((i.sqrt * (i.sqrt + 1) : ℕ) : ℝ) / ((4 : ℕ) : ℝ))
+      (((n * (n + 1) : ℕ) : ℝ) / ((4 : ℕ) : ℝ)) : ℝ) : ℂ) * v i
+
+/-- The potential (b²/16) sin² Θ. -/
+def potential (b : ℝ) : Modes →L[ℂ] Modes :=
+  ((b ^ 2 / ((16 : ℕ) : ℝ) : ℝ) : ℂ) • (1 - cosTheta * cosTheta)
+
+open Classical in
+/-- The heat operator exp(−s H_b) of H_b = −Δ/4 + (b²/16) sin² Θ, as the
+strong limit of the exponentials of the cut operators. It is zero if this
+limit does not exist. -/
+def heat (b s : ℝ) : Modes →L[ℂ] Modes :=
+  if h : ∃ K : Modes →L[ℂ] Modes, ∀ v : Modes, Tendsto
+      (fun n => NormedSpace.exp ((s : ℂ) • -(laplaceCut n + potential b)) v) atTop (𝓝 (K v))
+  then h.choose else 0
+
+/-- The Hilbert–Schmidt class: the images of the harmonics are square summable. -/
+def HS (A : Modes →L[ℂ] Modes) : Prop := Summable fun i => ‖A (basis i)‖ ^ 2
+
+/-- The Hilbert–Schmidt norm. -/
+def hsNorm (A : Modes →L[ℂ] Modes) : ℝ := Real.sqrt (∑' i, ‖A (basis i)‖ ^ 2)
+
+/-- The projection onto the harmonics of the degrees at least L. -/
+def highCut (L : ℕ) : Modes →L[ℂ] Modes :=
+  ofCoord fun v i => if i < L * L then 0 else v i
+
+/-- The trace of the product AB in the basis of the harmonics. -/
+def trace2 (A B : Modes →L[ℂ] Modes) : ℂ := ∑' i, (A (B (basis i))) i
+
+/-- The trace of the walk of N steps with two marks m steps apart, split at
+the marks as in (S38.11)–(S38.12). The field is h N/(2m cos(δ/2)) on the
+first arc and −h N/(2(N−m) cos(δ/2)) on the second one. For odd m each arc
+leaves one step, and these two steps form the join. -/
+def walkTrace (N m : ℕ → ℕ) (δ h : ℕ → ℝ) (n : ℕ) : ℂ :=
+  trace2 (pair (field N m δ h n) (δ n) ^ (m n / 2))
+    ((if m n % 2 = 0 then 1 else
+        (phase (field N m δ h n) * step (δ n) * phase (-field N m δ h n)) *
+          (phase (-field N (N - m) δ (-h) n) * step (δ n) *
+            phase (field N (N - m) δ (-h) n))) *
+      pair (field N (N - m) δ (-h) n) (δ n) ^ ((N n - m n) / 2))
+
+/-- The trace of the free walk of N steps, split in the same way. -/
+def freeWalkTrace (N m : ℕ → ℕ) (δ : ℕ → ℝ) (n : ℕ) : ℂ :=
+  trace2 (step (δ n) ^ (2 * (m n / 2))) (step (δ n) ^ (N n - 2 * (m n / 2)))
+
+/-- The pairing Tr[K(h/(2x), ξ²x) K(−h/(2(1−x)), ξ²(1−x))] of the two limiting
+heat operators, as in (S38.14). -/
+def heatPair (x ξ h₀ : ℝ) : ℂ :=
+  trace2 (heat (h₀ / (((2 : ℕ) : ℝ) * x)) (ξ ^ 2 * x))
+    (heat (-h₀ / (((2 : ℕ) : ℝ) * (1 - x))) (ξ ^ 2 * (1 - x)))
+
+end Pendulum.Harmonic
 end
 
 namespace PendulumContinuum
@@ -197,5 +330,79 @@ theorem field_limit {N m : ℕ → ℕ} {δ h : ℕ → ℝ} {x h₀ : ℝ}
     (hm : Tendsto (fun n => (m n : ℝ) / N n) atTop (𝓝 x))
     (hd : Tendsto δ atTop (𝓝 0)) (hh : Tendsto h atTop (𝓝 h₀)) :
     Tendsto (field N m δ h) atTop (𝓝 (h₀ / (2*x))) := by sorry
+
+/-! ### The spherical model -/
+
+section Sphere
+open Pendulum.Harmonic
+
+/-- The operators of the spherical model exist. For 0 < δ ≤ π/4 the free step
+multiplies the harmonics of degree l by P_l(cos δ). The operator cos Θ, the
+cut Laplacian and the cutoff act on the coefficients as prescribed. For every
+field b and every time s ≥ 0 the exponentials of the cut operators converge
+strongly to the heat operator. -/
+theorem harmonic_model :
+    (∀ δ : ℝ, 0 < δ → δ ≤ Real.pi / 4 → ∀ (v : Modes) (i : ℕ),
+      step δ v i = (legendre i.sqrt (Real.cos δ) : ℂ) * v i) ∧
+    (∀ (v : Modes) (i : ℕ),
+      cosTheta v i = (lower i : ℂ) * v (down i) + (raise i : ℂ) * v (up i)) ∧
+    (∀ (n : ℕ) (v : Modes) (i : ℕ), laplaceCut n v i =
+      ((min ((i.sqrt : ℝ) * (i.sqrt + 1) / 4) ((n : ℝ) * (n + 1) / 4) : ℝ) : ℂ) * v i) ∧
+    (∀ (L : ℕ) (v : Modes) (i : ℕ), highCut L v i = if i < L * L then 0 else v i) ∧
+    (∀ b s : ℝ, 0 ≤ s → ∀ v : Modes, Tendsto
+      (fun n => NormedSpace.exp ((s : ℂ) • -(laplaceCut n + potential b)) v) atTop
+      (𝓝 (heat b s v))) := by sorry
+
+/-- A weaker norm estimate sufficient for convergence. The coefficient
+and pointwise inequality of S38.22 are proved separately in SphereTransfers. For |b| ≤ B and 0 < δ ≤ π/4 the gauged pair differs from
+the free pair by at most (4B + 11B² + 14B³ + 13B⁴) δ² in the operator norm. -/
+theorem sphere_pair_bound {b B δ : ℝ} (hb : |b| ≤ B) (hδ : 0 < δ) (hd : δ ≤ Real.pi / 4) :
+    ‖pair b δ - step δ ^ 2‖ ≤ (4 * B + 11 * B ^ 2 + 14 * B ^ 3 + 13 * B ^ 4) * δ ^ 2 := by sorry
+
+/-- The analytic inputs of §§S38.6–11 for the spherical model. The
+Hilbert–Schmidt class, its norm, the harmonics, the cutoffs and the trace
+pairing form a `Calculus`. The gauged pairs satisfy `Estimates` against the
+free pairs whenever the step tends to zero through positive values, the
+fields converge and twice the pair count times δ² tends to a positive time. -/
+theorem sphere_estimates {r : ℕ → ℕ} {δ b : ℕ → ℝ} {t b₀ : ℝ} (ht : 0 < t)
+    (hpos : ∀ᶠ n in atTop, 0 < δ n) (hd : Tendsto δ atTop (𝓝 0))
+    (hb : Tendsto b atTop (𝓝 b₀))
+    (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n) ^ 2)) atTop (𝓝 t)) :
+    ∃ H : Calculus Modes, H.S = HS ∧ H.size = hsNorm ∧ H.e = basis ∧ H.Q = highCut ∧
+      H.count = (fun L => L * L) ∧ H.form = trace2 ∧
+      Nonempty (Estimates H heat (fun n => pair (b n) (δ n)) (fun n => step (δ n) ^ 2)
+        r δ b t b₀) := by sorry
+
+/-- Theorem S38.5 for the spherical model, with no analytic hypothesis. The
+product of r gauged pairs converges to the heat operator in the
+Hilbert–Schmidt norm. -/
+theorem sphere_block_limit {r : ℕ → ℕ} {δ b : ℕ → ℝ} {t b₀ : ℝ} (ht : 0 < t)
+    (hpos : ∀ᶠ n in atTop, 0 < δ n) (hd : Tendsto δ atTop (𝓝 0))
+    (hb : Tendsto b atTop (𝓝 b₀))
+    (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n) ^ 2)) atTop (𝓝 t)) :
+    Tendsto (fun n => hsNorm (pair (b n) (δ n) ^ r n - heat b₀ t)) atTop (𝓝 0) := by sorry
+
+/-- Theorem S38.4 for the spherical model, with no analytic hypothesis. Both
+traces converge, the free trace is eventually nonzero and the normalized
+trace converges. Either parity of the separation is allowed. -/
+theorem sphere_limit {N m : ℕ → ℕ} {δ h : ℕ → ℝ} {x ξ h₀ : ℝ}
+    (hN : Tendsto N atTop atTop) (he : ∀ᶠ n in atTop, Even (N n))
+    (hle : ∀ᶠ n in atTop, m n ≤ N n) (hx : 0 < x) (hy : x < 1) (hξ : 0 < ξ)
+    (hm : Tendsto (fun n => (m n : ℝ) / N n) atTop (𝓝 x))
+    (hs : Tendsto (fun n => Real.sqrt (N n) * δ n) atTop (𝓝 ξ))
+    (hh : Tendsto h atTop (𝓝 h₀)) :
+    Tendsto (walkTrace N m δ h) atTop (𝓝 (heatPair x ξ h₀)) ∧
+    Tendsto (freeWalkTrace N m δ) atTop (𝓝 (heatPair x ξ 0)) ∧
+    (∀ᶠ n in atTop, freeWalkTrace N m δ n ≠ 0) ∧
+    Tendsto (fun n => walkTrace N m δ h n / freeWalkTrace N m δ n) atTop
+      (𝓝 (heatPair x ξ h₀ / heatPair x ξ 0)) := by sorry
+
+/-- The limiting free pairing is the sum of exp(−ξ² l(l+1)/4) over the
+harmonics. The degree l occurs 2l + 1 times. -/
+theorem free_pairing {x ξ : ℝ} (hx : 0 < x) (hy : x < 1) (hξ : 0 < ξ) :
+    heatPair x ξ 0 =
+      ((∑' i : ℕ, Real.exp (-(ξ ^ 2 * ((i.sqrt : ℝ) * (i.sqrt + 1) / 4))) : ℝ) : ℂ) := by sorry
+
+end Sphere
 
 end PendulumContinuum

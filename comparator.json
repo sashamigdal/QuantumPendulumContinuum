@@ -6,7 +6,13 @@
     "PendulumContinuum.block_limit",
     "PendulumContinuum.arc_tail",
     "PendulumContinuum.arc_scaling",
-    "PendulumContinuum.field_limit"
+    "PendulumContinuum.field_limit",
+    "PendulumContinuum.harmonic_model",
+    "PendulumContinuum.sphere_pair_bound",
+    "PendulumContinuum.sphere_estimates",
+    "PendulumContinuum.sphere_block_limit",
+    "PendulumContinuum.sphere_limit",
+    "PendulumContinuum.free_pairing"
   ],
   "permitted_axioms": [
     "propext",
