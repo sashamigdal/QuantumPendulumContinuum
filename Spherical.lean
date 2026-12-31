@@ -4,6 +4,11 @@ public import Spherical.PathLimit
 public import Spherical.CircleLaw
 public import Spherical.Rotor
 public import Spherical.Schur
+public import Spherical.IntegratedWindow
+public import Spherical.Numerator
+public import Spherical.NoCutoff
+public import Spherical.ShortMean
+public import Spherical.TiltTraceResponse
 
 /-!
 # Closed spherical walks and the quantum pendulum
@@ -20,4 +25,12 @@ are geometric_uniform and vertex_uniform.
 
 The rotor is characterized by rotor_duhamel, rotor_unique, rotor_add
 and rotor_generator. The single-arc limit is block_limit.
+The trace bounds are feynman_kac and ratio_envelope. The integrated
+bulk denominator is treated in physical_bulk_limit and
+physical_bulk_power_no_cutoff.
+
+For the two vorticities, vorticity_limit and vorticity_uniform treat
+separated marks. The integral in physical_contact_window_limit uses
+a continuous test supported inside the interval of separations and
+a compact range of positive scaled angles.
 -/

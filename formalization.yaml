@@ -40,7 +40,9 @@ sources:
       Numbering follows arXiv v9, revision 87. The selected result is
       the sequential operator limit with explicit analytic hypotheses.
       The additional Spherical library proves
-      the geometric realization and uniformity on compact sets.
+      the geometric realization and uniformity on compact sets. It also
+      treats (S8.7), (S36.3), Corollary S38.6, Remarks S38.8–9,
+      Propositions S38.18–19 and parts of Theorem S38.20.
 
 related_formalizations:
   - id: "https://zenodo.org/records/25692833"
@@ -69,7 +71,14 @@ status:
     operators and proves the closed-walk trace identity for bounded Borel
     vertex factors, all N ≥ 6 and 0 < β < π. It constructs the unique
     finite closed path measure from the limits for all continuous joint
-    tests. These theorems are outside the five original comparator targets.
+    tests. Its two-vorticity limit for separated marks includes the
+    oriented contacts and common-field derivatives in every direction.
+    It proves the integrated bulk limit for positive lower cutoffs and
+    for a zero lower cutoff when the exponent at zero is at least q.
+    The integrated contact theorem uses a continuous test supported
+    inside the separation interval and a compact positive interval of
+    scaled angles. The unrestricted integrated numerator remains open.
+    These theorems are outside the five original comparator targets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -139,7 +148,8 @@ review:
     all five statements with the paper and checked that edits to the
     Lean files affected only comments. The separate Spherical library
     builds on Lean 4.37.1. Lean reported only the three listed axioms for
-    109 selected results including the path and vertex theorems. Their
+    377 selected results including the separated two-vorticity theorem,
+    the bulk limit and the restricted angular integral. Their
     export passed con-ron in verified mode and the independent check of
     the exported axiom signatures. The six-checker
     comparison above pertains to the original five targets.

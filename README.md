@@ -1,6 +1,6 @@
 # The two-arc continuum limit of a closed spherical walk
 
-Lean proves the continuum limits of the [midpoint](Spherical/GeometricLimit.lean) and [vertex](Spherical/VertexLimit.lean) observables on the unit two-sphere for every real field. It also constructs the [closed path measure](Spherical/PathLimit.lean) at finite length. These concrete theorems require no estimates or operator identifications as assumptions.
+Lean proves the continuum limits of the [midpoint](Spherical/GeometricLimit.lean) and [vertex](Spherical/VertexLimit.lean) observables on the unit two-sphere for every real field. It constructs the [closed path measure](Spherical/PathLimit.lean) at finite length and proves the [two-vorticity limit at separated marks](Spherical/Vorticity.lean). The integrated denominator is proved for positive lower cutoffs and a range of densities without a cutoff. The integrated numerator still requires cutoffs. These concrete theorems require no estimates or operator identifications as assumptions.
 
 The source is Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5 and the corollary on endpoint phases. The original five conditional comparison statements are listed separately below.
 
@@ -114,7 +114,54 @@ The reverse coefficient is given by the adjoint. Lean proves that $Z$ is a self-
 
 There is also a separate [geometric proof](Spherical/MirrorL2.lean) of the bound $(|b|+b^2/2)\delta^2$ in §S38.8(a). It uses [mirror invariance of the two angles](Spherical/MirrorAngles.lean) and compares the sphere input norm with the output norm on uniformly rotated frames. The main spectral proof is independent of that calculation.
 
-**Scope.** The finite path results cover all $N\ge6$. The two-arc limits take even total lengths. [Endpoint](Spherical/Endpoint.lean) proves the insertion result needed here for strongly converging contractions. The broader weak-operator insertion corollary, the Feynman–Kac lower bound, estimates uniform as the marks coalesce, vorticity insertions and integration over turning angles are separate claims. The proof uses sufficient estimates in §§S38.6–11 without reproducing every numerical constant.
+## Two vorticities at separated marks
+
+[Proposition S38.19 in Lean](Spherical/Vorticity.lean) starts with the two actual marked edges of a closed polygon. The [finite weight](Spherical/Contact.lean) is Eq. (S8.7) in rescaled units with the common factor $\nu^2$ omitted. It uses the centered midpoint crossed with the jump, the two oriented contacts, and the half-site correction in **each** contact. The field uses the vertex arc sums.
+
+Let $\kappa=1/2-x$ and $\varepsilon=(-1)^m$. Write $\oint$ for integration against the unnormalized closed path measure. Under the scaling at the start of this page and with fixed separation parity, `vorticity_limit` proves
+
+$$
+N\oint \Phi_{0m}\exp(ih_N N\hat e\cdot Q_m^{\mathrm v})
+\longrightarrow
+\frac{\kappa}{8}
+\left[\frac{\xi^2}{2}(T_1-\varepsilon T_2)-2i(U_1-\varepsilon U_2)\right].
+$$
+
+For the probability measure the limit is divided by $Z(0)$. [vorticity_uniform](Spherical/VorticityUniform.lean) proves both limits uniformly on compact subsets of the interior domain, using the actual parity on each walk. The axis can vary with $N$.
+
+The [four contractions](Spherical/Numerator.lean) in `vorticityNumerator_eq` give the normalization and signs of Eq. (S36.3). The outgoing current is expressed by its gauged commutator on harmonics. The trace for the second edge starts at that edge, exchanging the two arcs.
+
+| Step | Lean result |
+| --- | --- |
+| Expand the two contacts | [pairWeight_exact](Spherical/Contact.lean) retains the complete finite correction. [polygonMean_sq_bound](Spherical/MeanSquare.lean) controls the mean square by $C/N^2$ on compact positive intervals of $N\delta^2$. |
+| Control an outgoing step | [difference_bound](Spherical/Difference.lean) uses conditional variance. [markedPair_trace_limit](Spherical/DifferenceMarked.lean) identifies the insertion $U_b[\Delta/4,M_a]U_b^{-1}K$ by testing its adjoint on a dense family. |
+| Cancel the product of curls | [wedge_trace_bound](Spherical/WedgeEstimate.lean) gives an $O(\delta^4)$ trace for two antisymmetric insertions. [curlProduct_limit](Spherical/CurlLimit.lean) and [separated_reduction](Spherical/PairReduction.lean) remove the terms that vanish after multiplication by $N$. |
+| Treat both increments | [increment_limit](Spherical/IncrementLimit.lean) moves the starting point of the closed polygon to the second mark and sums the three Cartesian components. |
+| Differentiate a common source | [tilt_source_trace](Spherical/TiltSource.lean) and [tiltTrace_limit](Spherical/VectorField.lean) shift both fields by the same vector. [vector_mean_limit](Spherical/VectorMean.lean) proves derivative convergence for every direction with arbitrary continuous factors at both marks. [tiltHeatTrace_deriv](Spherical/TiltTraceResponse.lean) gives the two Duhamel terms. |
+
+## Integration and the scope of Theorem S38.20
+
+[pair_insertion_limit](Spherical/WeakInsertion.lean) covers Corollary S38.6 with one weakly converging and one strongly converging insertion, both bounded. [feynman_kac](Spherical/TraceBounds.lean) proves reality and the two trace inequalities in Eq. (S38.18),
+
+$$
+Z(0)\exp\left(-\frac{h^2\xi^2}{64x(1-x)}\right)\le Z(h)\le Z(0).
+$$
+
+[ScaledAngles](Spherical/ScaledAngles.lean) averages the midpoint and vertex ratios under any fixed probability law of $u=N(\pi-\beta)^2$ supported on $u>0$. At finite $N$ the law is restricted to $u<N\pi^2$ and renormalized. The vertex result selects a fixed separation parity.
+
+**Integrated denominator.** Let $D_N^*$ be the sum of the midpoint ratios over $1\le m<N$, divided by $N$. For a measurable integrable density with $\rho(\pi-\delta)\sim a\delta^q$, $a>0$, $q>-1$ and $h\ne0$, [physical_bulk_limit](Spherical/PhysicalAngles.lean) and [limitingBulk_pos](Spherical/BulkPositive.lean) prove, for $0<\beta_*<\pi$,
+
+$$
+\frac{N^{(q+1)/2}}{a}\int_{\beta_*}^{\pi}\rho(\beta)D_N^*(h,\beta)\,d\beta
+\longrightarrow
+\int_0^1 dx\int_0^\infty \xi^q\frac{Z(h)}{Z(0)}\,d\xi>0.
+$$
+
+[physical_bulk_power_no_cutoff](Spherical/NoCutoff.lean) includes $\beta_*=0$ when $\rho(\beta)=O(\beta^p)$ at zero and $p\ge q$. This includes bounded densities at zero for $q=0$. The proof uses [decay uniform in the marks](Spherical/TraceEnvelope.lean), [the compact-angle estimate](Spherical/FixedAngles.lean) and [weak decay of rapidly varying phases](Spherical/PhaseOscillation.lean). The estimates in this library use sufficient constants, which need not equal the numerical constants in the paper.
+
+**Integrated numerator with cutoffs.** [physical_contact_window_limit](Spherical/IntegratedWindow.lean) integrates the actual normalized contact sum against $\rho(\beta)$ with the same rescaling. It weights distinct marks by a continuous $w(m/N)$ supported in a closed subinterval of $(0,1)$ and integrates over $0<l<\sqrt N(\pi-\beta)<u<\infty$ for fixed $l,u$. It subtracts the [coincident term](Spherical/DiagonalContact.lean) with its factor $1/N$. The [two parity branches](Spherical/VorticityAverage.lean) each receive weight $1/2$. The ratio theorem in the same file divides this restricted numerator by the full denominator above a fixed positive physical cutoff.
+
+**What remains open.** Removing the separation and scaled-angle cutoffs in the numerator requires a uniform integrable estimate that combines the contact cancellations with decay in $\xi$. The [short-arc displacement](Spherical/ShortArc.lean) and [one- and two-sum estimates](Spherical/ShortMean.lean) prove parts of this argument. The full limit for $G_N$ and hence for $N C_N(h)$ remains open. For $\beta_*=0$ the wider small-angle range in S38.20 also remains open, including the bulk range $p<q<9+4p$. These statements concern even total length.
 
 ## The original five comparison statements
 
@@ -206,7 +253,7 @@ lake env lean Examples/Vertex.lean
 
 [Examples/Vertex.lean](Examples/Vertex.lean) takes $N=4(n+2)$ and chooses $m=N/2$ or $m=N/2+1$. The two sequences have the same limiting fraction and opposite signs at the second mark.
 
-[Examples/Audit.lean](Examples/Audit.lean) lists the 109 results checked in the geometric proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
+[Examples/Audit.lean](Examples/Audit.lean) lists the 377 results checked in the spherical proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
 
 ```sh
 lake env lean --stdin <<'EOF'
@@ -219,6 +266,13 @@ import Spherical
 #print axioms Pendulum.Spherical.closedPathMeasure_unit_edges
 #print axioms Pendulum.Spherical.vertex_integral_limit
 #print axioms Pendulum.Spherical.vertex_uniform
+#print axioms Pendulum.Spherical.vorticity_limit
+#print axioms Pendulum.Spherical.vorticity_uniform
+#print axioms Pendulum.Spherical.vorticityNumerator_eq
+#print axioms Pendulum.Spherical.physical_contact_window_limit
+#print axioms Pendulum.Spherical.physical_bulk_limit
+#print axioms Pendulum.Spherical.physical_bulk_power_no_cutoff
+#print axioms Pendulum.Spherical.limitingBulk_pos
 #print axioms Pendulum.Spherical.geometric_limit
 #print axioms Pendulum.Spherical.geometric_uniform
 #print axioms Pendulum.Spherical.continuum_limit
