@@ -6,9 +6,9 @@ The source is Theorem 6.7(a–c) of [Alexander Migdal, *The Quantum Pendulum of 
 
 Let the walk have $N$ steps and the marks be $m$ steps apart. Write $\delta=\pi-\beta$ and $y=1-x$. Take any sequence with $N\to\infty$ through even integers and
 
-$$
+```math
 \frac{m}{N}\to x\in(0,1),\qquad \sqrt{N}\,\delta\to\xi>0,\qquad h_N\to h\in\mathbb R .
-$$
+```
 
 In the spherical model, put $H_b=-\Delta_{S^2}/4+(b^2/16)\sin^2\Theta$ and $K(b,t)=e^{-tH_b}$. Define
 
@@ -36,12 +36,12 @@ $$
 
 For Theorem 6.7(b), fix a unit vector $e$ and put $T=\xi^2$. Lean [constructs a continuous process](Spherical/LoopProcess.lean) $n_s$ on the sphere, starting uniformly and returning to its starting point at time $T$. With $\Theta_s=\arccos(e\cdot n_s)$, [brownian_loop_sin_sq](Spherical/BrownianLoop.lean) proves
 
-$$
+```math
 \frac{Z(h)}{Z(0)}=\mathbb E\!\left[\exp\!\left(
 -\int_0^{xT}\frac{h^2}{64x^2}\sin^2\Theta_s\,ds
 -\int_{xT}^{T}\frac{h^2}{64y^2}\sin^2\Theta_s\,ds
 \right)\right].
-$$
+```
 
 The same probability space and process work for every $0<x<1$, real $h$ and direction $e$ at fixed $T>0$. `brownian_loop_formula_axis` includes integrability of the weight. `midpoint_brownian_limit` gives convergence from the finite ratio directly to this expectation.
 
@@ -53,10 +53,10 @@ For each finite partition, [joint_trace](Spherical/LoopObs.lean) identifies the 
 
 For Theorem 6.7(c), put $u=N(\pi-\beta)^2$ and let $\mu$ be any fixed probability law on $u>0$. Write $R_N(u)$ for the finite midpoint ratio at $\beta=\pi-\sqrt{u/N}$ and $R(u)$ for its trace limit at $\xi=\sqrt u$. With the paper's interval $I_N=(0,N\pi^2/36]$, [midpoint_angle_average_paper](Spherical/PaperCutoff.lean) proves
 
-$$
+```math
 \frac{\int_{I_N} R_N(u)\,d\mu(u)}{\mu(I_N)}
 \longrightarrow \int_{(0,\infty)} R(u)\,d\mu(u).
-$$
+```
 
 The upper endpoint is included even when it carries mass. The retained probability tends to one, so the normalization is valid for all sufficiently large $N$. The bound $|R_N(u)|\le 1$ gives dominated convergence. Either parity of the mark separation is allowed.
 
@@ -64,7 +64,7 @@ The upper endpoint is included even when it carries mass. The retained probabili
 
 ## Vertex observable and the two parities
 
-Let $y=1-x$, $z=h/(4xy)$ and $D_a$ multiply by $\exp(ia\,\hat e\cdot n)$. Let $K_x$ and $K_y$ denote the two heat factors in $Z(h)$. Using the mean positions of the vertices instead of the midpoints leaves a phase at each mark. For fixed separation parity $\varepsilon=(-1)^m$, [vertex_integral_limit](Spherical/PathLimit.lean) proves
+Let $y=1-x$, $z=h/(4xy)$ and $D_a$ multiply by $`\exp(ia\,\hat e\cdot n)`$. Let $K_x$ and $K_y$ denote the two heat factors in $Z(h)$. Using the mean positions of the vertices instead of the midpoints leaves a phase at each mark. For fixed separation parity $\varepsilon=(-1)^m$, [vertex_integral_limit](Spherical/PathLimit.lean) proves
 
 $$
 Z_N^{\mathrm v}\longrightarrow \mathrm{Tr}\left[D_z K_x D_{-\varepsilon z} K_y\right].
@@ -97,10 +97,10 @@ Here $T_\beta$ is circle averaging and $M_F$ is multiplication by $F$. The trace
 
 At fixed $N\ge6$ and $0<\beta<\pi$, [closed_path_extension](Spherical/PathLimit.lean) proves that a unique finite positive Borel measure $\mu_{N,\beta}$ on $(S^2)^N$ satisfies, for every continuous complex function $F$ of all the vertices,
 
-$$
+```math
 \lim_{s\downarrow0}\mathbb E\left[F(X_0,\ldots,X_{N-1})\,p_s(X_0\cdot X_N)\right]
 =\int F\,d\mu_{N,\beta}.
-$$
+```
 
 The proof uses [uniform density of finite sums of products](Spherical/JointDensity.lean), [domination by the regularized mass](Spherical/PathFunctional.lean) and [Riesz–Markov representation](Spherical/PathMeasureRiesz.lean). The total mass is the free trace. The law is invariant under [simultaneous rotations](Spherical/PathMeasure.lean) and [cyclic relabeling](Spherical/PathCyclic.lean). [Every edge](Spherical/PathMeasureEdges.lean), including the last-to-first edge, has the prescribed angle almost surely. [Bounded Borel products](Spherical/PathBorel.lean) integrate to the original closed trace.
 
@@ -146,13 +146,13 @@ The reverse coefficient is given by the adjoint. Lean proves that $Z$ is a self-
 
 For $0<\delta\le\pi/4$, $b\in\mathbb R$ and every $\psi\in L^2(S^2)$, put $c_b=|b|+b^2/2$. [pair_domination and pair_norm_sharp](Spherical/SharpPair.lean) prove
 
-$$
+```math
 \left|(\widetilde P_{b,\delta}-T_\delta^2)\psi\right|
 \le c_b\,\delta^2 T_\delta^2|\psi|\quad\text{almost everywhere},
 \qquad
 \left\|\widetilde P_{b,\delta}-T_\delta^2\right\|
 \le c_b\,\delta^2.
-$$
+```
 
 The [mirror symmetry of the two steps](Spherical/MirrorAngles.lean) gives the [pointwise estimate on continuous functions](Spherical/SharpPairContinuous.lean). Density and closedness of the order on real $L^2$ extend it to every input. The modulus is taken on the sphere before the two averages. `pair_domination_rep` spells out those averages for any representative. [SphereTransfers](SphereTransfers.lean) gives both inequalities for the harmonic operators as well.
 
@@ -190,36 +190,36 @@ N C_N(h)\longrightarrow C(h)=\frac{\widehat G(h)}{\widehat Z(h)}
 \qquad (N\to\infty,\ N\ \mathrm{even}).
 $$
 
-Take $0\le\beta_*<\pi$ and a measurable integrable angle density on $(\beta_*,\pi)$ with $\rho(\pi-\delta)\sim a\delta^q$, $a>0$ and $q>-1$. When $\beta_*=0$, assume also $\rho(\beta)=O(\beta^p)$ at zero for some $p>-1$ with $q<5+4p$. A density bounded near zero therefore covers $q=0,1,2,4$. For the [bulk alone](Spherical/IntegratedEven.lean), $q<9+4p$ suffices. The Lean statements allow real weights satisfying these conditions without imposing normalization or positivity away from the endpoint.
+Take $0\le\beta_{\ast}<\pi$ and a measurable integrable angle density on $(\beta_{\ast},\pi)$ with $\rho(\pi-\delta)\sim a\delta^q$, $a>0$ and $q>-1$. When $\beta_{\ast}=0$, assume also $\rho(\beta)=O(\beta^p)$ at zero for some $p>-1$ with $q<5+4p$. A density bounded near zero therefore covers $q=0,1,2,4$. For the [bulk alone](Spherical/IntegratedEven.lean), $q<9+4p$ suffices. The Lean statements allow real weights satisfying these conditions without imposing normalization or positivity away from the endpoint.
 
-**Finite sums.** At each angle, divide by the finite return mass $W_N$ to form the closed walk probability. Sum over $i<j$, using the vertex phase for the two vorticities and the midpoint phase for the bulk. The rescaled numerator includes the subtraction of $1/(2N)$ times the sum of the coincident terms. The [exchange of the two marks](Spherical/PairSwap.lean), [bulk symmetry](Spherical/BulkSwap.lean) and [cyclic averaging](Spherical/Unordered.lean) give the factors $N/2$ and $N^2/2$ multiplying $G_N$ and $D_N^*$ respectively. Thus
+**Finite sums.** At each angle, divide by the finite return mass $W_N$ to form the closed walk probability. Sum over $i<j$, using the vertex phase for the two vorticities and the midpoint phase for the bulk. The rescaled numerator includes the subtraction of $1/(2N)$ times the sum of the coincident terms. The [exchange of the two marks](Spherical/PairSwap.lean), [bulk symmetry](Spherical/BulkSwap.lean) and [cyclic averaging](Spherical/Unordered.lean) give the factors $N/2$ and $N^2/2$ multiplying $G_N$ and $D_N^{\ast}$ respectively. Thus
 
-$$
+```math
 \begin{aligned}
 G_N &= \sum_{m=1}^{N-1}\left\langle\Phi_{0m} e^{ihN\hat e\cdot Q_m^{\mathrm v}}\right\rangle_\beta
  -\frac1N\left\langle B_0^2 e^{ihN\hat e\cdot(m_0-A)}\right\rangle_\beta,\\
-D_N^* &= \frac1N\sum_{m=1}^{N-1}\frac{Z_N(m,\beta;h)}{W_N}.
+D_N^{\ast} &= \frac1N\sum_{m=1}^{N-1}\frac{Z_N(m,\beta;h)}{W_N}.
 \end{aligned}
-$$
+```
 
 Here $m_0$ is the first edge midpoint and $A$ is the mean momentum. [rescaled_correlation](Spherical/Correlation.lean) identifies $N C_N$ with the ratio of the two angular integrals. The averaging over angles precedes division.
 
 **Limit.** [integrated_even_walk](Spherical/IntegratedEven.lean) proves integrability for all sufficiently large even $N$ and the joint limit
 
-$$
-\frac{N^{(q+1)/2}}{a}\int_{\beta_*}^\pi \rho(\beta)\,(G_N,D_N^*)\,d\beta
+```math
+\frac{N^{(q+1)/2}}{a}\int_{\beta_{\ast}}^\pi \rho(\beta)\,(G_N,D_N^{\ast})\,d\beta
 \longrightarrow (\widehat G,\widehat Z).
-$$
+```
 
 With $w(\xi)=\xi^q/Z(0)$ and $\mathrm{num}_\varepsilon$ the bracket in the separated limit above, the two values are
 
-$$
+```math
 \begin{aligned}
 \widehat G &=\frac18\int_0^1 \left(\frac12-x\right)dx
- \int_0^\infty w(\xi)\frac{\mathrm{num}_+ + \mathrm{num}_-}{2}\,d\xi,\\
+ \int_0^\infty w(\xi)\frac{\mathrm{num}_{+} + \mathrm{num}_{-}}{2}\,d\xi,\\
 \widehat Z &=\int_0^1 dx\int_0^\infty w(\xi)\,\mathrm{Tr}[K_x K_y]\,d\xi>0.
 \end{aligned}
-$$
+```
 
 **Short arcs and large scaled angles.** For $\beta$ bounded away from zero, [vorticity_decay](Spherical/AllContact.lean) gives the following bound at $x=m/N$.
 
@@ -230,7 +230,7 @@ $$
 
 The [two parity sums](Spherical/AllMarks.lean) give equal weights even with this endpoint singularity. [Absolute integrability](Spherical/ContactDensity.lean) justifies the order of integration in the paper. [limitingBulk_pos](Spherical/BulkPositive.lean) proves strict positivity of the limiting denominator.
 
-**Small turning angles.** [fast_block_decay](Spherical/FastBlock.lean) uses rotations over blocks of order $1/\sqrt\beta$ to obtain exponential decay in $N\sqrt\beta$ on the long arc. At smaller angles a [periodic cutoff near the poles](Spherical/MaskedBlock.lean) and the [area of the excluded caps](Spherical/CapArea.lean) give [bounds on both observables](Spherical/TinyAngles.lean) for $N^{-R}\le\beta\le N^{-2+2\epsilon}$. They are $O(N^{-1+4\epsilon})$ for $G_N$ and $O(N^{-3+4\epsilon})$ for $D_N^*$. Below $N^{-R}$ the proof uses an [absolute bound](Spherical/ContactGrowth.lean) of order $N^2$ and chooses $R$ with $R(p+1)>(q+1)/2+2$. [Integrating the three ranges](Spherical/ZeroEndpoint.lean) gives the result down to zero.
+**Small turning angles.** [fast_block_decay](Spherical/FastBlock.lean) uses rotations over blocks of order $1/\sqrt\beta$ to obtain exponential decay in $N\sqrt\beta$ on the long arc. At smaller angles a [periodic cutoff near the poles](Spherical/MaskedBlock.lean) and the [area of the excluded caps](Spherical/CapArea.lean) give [bounds on both observables](Spherical/TinyAngles.lean) for $N^{-R}\le\beta\le N^{-2+2\epsilon}$. They are $O(N^{-1+4\epsilon})$ for $G_N$ and $O(N^{-3+4\epsilon})$ for $D_N^{\ast}$. Below $N^{-R}$ the proof uses an [absolute bound](Spherical/ContactGrowth.lean) of order $N^2$ and chooses $R$ with $R(p+1)>(q+1)/2+2$. [Integrating the three ranges](Spherical/ZeroEndpoint.lean) gives the result down to zero.
 
 **Related results.** [pair_insertion_limit](Spherical/WeakInsertion.lean) covers Corollary S38.6 with one weakly converging and one strongly converging insertion, both bounded. [feynman_kac](Spherical/TraceBounds.lean) proves reality and the two trace inequalities in Eq. (S38.18),
 
@@ -259,7 +259,7 @@ The last two results are scalar limits independent of the operator hypotheses. T
 | Declaration | Result |
 | --- | --- |
 | `harmonic_model` | The coefficient operators have their prescribed actions, and the bounded heat approximations converge strongly. |
-| `sphere_pair_bound` | For $|b|\le B$ the operator error is at most $(4B+11B^2+14B^3+13B^4)\delta^2$. This weaker bound suffices for convergence. |
+| `sphere_pair_bound` | For $\lvert b\rvert\le B$ the operator error is at most $(4B+11B^2+14B^3+13B^4)\delta^2$. This weaker bound suffices for convergence. |
 | `sphere_estimates` | The harmonic operators satisfy the abstract trace calculus and the analytic estimates. |
 | `sphere_block_limit` | Each long product converges in Hilbert–Schmidt norm. |
 | `sphere_limit` | The two traces and the ratio converge under the scaling conditions alone. |
@@ -272,7 +272,7 @@ The last two results are scalar limits independent of the operator hypotheses. T
 Let $T$ be one free step in the slow directions. The fields are
 $\lambda_1=h_N N/(2m\cos(\delta/2))$ and
 $\lambda_2=-h_N N/(2(N-m)\cos(\delta/2))$.
-For $j=1,2$ write $U_j$ for multiplication by $\exp(i\lambda_j\,\hat e\cdot\omega/2)$ on the sphere as proved in [spherical_multiplication](Spherical/Identification.lean). Put
+For $j=1,2$ write $U_j$ for multiplication by $`\exp(i\lambda_j\,\hat e\cdot\omega/2)`$ on the sphere as proved in [spherical_multiplication](Spherical/Identification.lean). Put
 
 $$
 P_i=(U_i T U_i^{-1})(U_i^{-1} T U_i),\qquad
