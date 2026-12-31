@@ -7,11 +7,11 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Continuum limit of two arcs of an even spherical walk
 
-Suppose m/N → x in (0,1), √N δ → ξ > 0 and the real source tends to h₀.
-Under the operator estimates below, the midpoint trace tends to the pairing
-of the heat operators at times ξ²x and ξ²(1−x), with fields h₀/(2x) and
-−h₀/(2(1−x)). Its normalization has a nonzero limit by hypothesis on the
-zero-field heat pairing and the free trace convergence proved here.
+Let N tend to infinity through even lengths, with m/N → x in (0,1),
+√N δ → ξ > 0 and source tending to h₀. Under the estimates below the
+midpoint trace tends to the pairing at times ξ²x and ξ²(1−x) and fields
+h₀/(2x) and −h₀/(2(1−x)). The free trace tends to the zero-field pairing,
+assumed nonzero. The ratio of the traces tends to the ratio of the pairings.
 
 The finite products include both possible parities of m. The source is
 Theorem S38.4, with the analytic inputs of §§S38.11 and S38.17. The spherical
@@ -48,8 +48,8 @@ structure Calculus (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] where
   subR : ∀ {A B C}, S A → S B → S C → form A (B-C) = form A B - form A C
   schwarz : ∀ {A B}, S A → S B → ‖form A B‖ ≤ size A * size B
 
-/-- Outer and inner factors for a spare step. The proof uses the eventual
-identity U ∘ V = id and strong convergence of the inner factor V. -/
+/-- Both factors are eventually contractive, with U ∘ V = id eventually.
+The inner factor V converges on each fixed vector. -/
 structure Gauge (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] where
   U : ℕ → (E →L[ℂ] E)
   V : ℕ → (E →L[ℂ] E)
@@ -65,7 +65,7 @@ structure Mark (X : ℕ → (E →L[ℂ] E)) : Prop where
   bound : ∀ᶠ n in atTop, ‖X n‖ ≤ 1
   strong : ∀ x : E, Tendsto (fun n => X n x) atTop (𝓝 x)
 
-/-- even = true means that there are no unpaired steps. -/
+/-- When even n = true there are no spare steps. Otherwise apply the pair L n * R n. -/
 def atJoin (even : ℕ → Bool) (L R : ℕ → (E →L[ℂ] E)) (n : ℕ) : (E →L[ℂ] E) :=
   if even n then 1 else L n * R n
 
@@ -170,8 +170,8 @@ theorem block_limit (D : Estimates H K P R r δ b t b₀)
     (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n)^2)) atTop (𝓝 t)) :
     Tendsto (fun n => H.size (P n ^ r n - K b₀ t)) atTop (𝓝 0) := by sorry
 
-/-- For each fixed cutoff, the high-degree tail is eventually bounded
-by the explicit constant of §S38.11 divided by L. -/
+/-- For each fixed cutoff L ≥ 2 the high-degree tail is eventually
+bounded by the explicit constant of §S38.11 divided by L. -/
 theorem arc_tail (D : Estimates H K P R r δ b t b₀)
     (ht : 0 < t) (hd : Tendsto δ atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 b₀))
     (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n)^2)) atTop (𝓝 t))
@@ -191,7 +191,7 @@ theorem arc_scaling {N m : ℕ → ℕ} {δ : ℕ → ℝ} {x ξ : ℝ}
     Tendsto δ atTop (𝓝 0) ∧ Tendsto (fun n => m n / 2) atTop atTop ∧
     Tendsto (fun n => 2 * (((m n / 2 : ℕ) : ℝ) * (δ n)^2)) atTop (𝓝 (ξ^2*x)) := by sorry
 
-/-- As the arc fraction tends to x > 0 and the step shrinks, its field tends to h₀/(2x). -/
+/-- If m/N → x > 0, δ → 0 and h → h₀ as N → ∞, the field tends to h₀/(2x). -/
 theorem field_limit {N m : ℕ → ℕ} {δ h : ℕ → ℝ} {x h₀ : ℝ}
     (hN : Tendsto N atTop atTop) (hx : 0 < x)
     (hm : Tendsto (fun n => (m n : ℝ) / N n) atTop (𝓝 x))

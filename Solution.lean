@@ -53,8 +53,8 @@ theorem block_limit (D : Estimates H K P R r δ b t b₀)
     Tendsto (fun n => H.size (P n ^ r n - K b₀ t)) atTop (𝓝 0) :=
   Pendulum.block_limit D ht hd hb clock
 
-/-- For each fixed cutoff, the high-degree tail is eventually bounded
-by the explicit constant of §S38.11 divided by L. -/
+/-- For each fixed cutoff L ≥ 2 the high-degree tail is eventually
+bounded by the explicit constant of §S38.11 divided by L. -/
 theorem arc_tail (D : Estimates H K P R r δ b t b₀)
     (ht : 0 < t) (hd : Tendsto δ atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 b₀))
     (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n)^2)) atTop (𝓝 t))
@@ -76,7 +76,7 @@ theorem arc_scaling {N m : ℕ → ℕ} {δ : ℕ → ℝ} {x ξ : ℝ}
     Tendsto (fun n => 2 * (((m n / 2 : ℕ) : ℝ) * (δ n)^2)) atTop (𝓝 (ξ^2*x)) :=
   Pendulum.arc_scaling hN hx hξ hm hs
 
-/-- As the arc fraction tends to x > 0 and the step shrinks, its field tends to h₀/(2x). -/
+/-- If m/N → x > 0, δ → 0 and h → h₀ as N → ∞, the field tends to h₀/(2x). -/
 theorem field_limit {N m : ℕ → ℕ} {δ h : ℕ → ℝ} {x h₀ : ℝ}
     (hN : Tendsto N atTop atTop) (hx : 0 < x)
     (hm : Tendsto (fun n => (m n : ℝ) / N n) atTop (𝓝 x))

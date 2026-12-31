@@ -11,7 +11,7 @@ $$
 In the spherical model, put $H_b=-\Delta_{S^2}/4+(b^2/16)\sin^2\Theta$ and $K(b,t)=e^{-tH_b}$. Define
 
 $$
-Z(h)=\operatorname{Tr}\!\left[
+Z(h)=\mathrm{Tr}\left[
  K\left(\frac{h}{2x},\xi^2 x\right)
  K\left(-\frac{h}{2y},\xi^2 y\right)\right].
 $$
@@ -53,7 +53,7 @@ r_1=\left\lfloor m/2\right\rfloor,\qquad
 r_2=\left\lfloor (N-m)/2\right\rfloor.
 $$
 
-The letter $n$ in the Lean files indexes the sequence of walks. All finite operators may vary along that sequence. The two traces are split into pairs of factors, with `form A B` interpreted as $\operatorname{Tr}(AB)$.
+The letter $n$ in the Lean files indexes the sequence of walks. All finite operators may vary along that sequence. The two traces are split into pairs of factors, with `form A B` interpreted as $\mathrm{Tr}(AB)$.
 
 | Quantity | First factor | Second factor |
 | --- | --- | --- |
@@ -66,33 +66,37 @@ $$
 X=(U_1 T U_1^{-1})(U_2^{-1} T U_2).
 $$
 
-Thus the fields have opposite source signs, and the right gauge has its factors reversed at the join. In Lean the left gauge stores $(U_1,U_1^{-1})$ and the right gauge stores $(U_2^{-1},U_2)$. The proof uses a common $T$ throughout. It derives strong convergence of the join to the identity and checks the free exponent split for even $N$. The separation parity may change along the sequence.
+For the spherical specialization, take the left gauge to be $(U_1,U_1^{-1})$ and the right gauge to be $(U_2^{-1},U_2)$. Thus the second pair reverses the order of the factors in its spare step. The proof uses a common $T$ throughout. It derives strong convergence of the join to the identity and checks the free exponent split for even $N$. The separation parity may change along the sequence.
 
 ## What Lean uses and proves
 
-[Pendulum.lean](Pendulum.lean) ports the operator proof described in §17.5 and §S38.17. [Continuum.lean](Continuum.lean) derives the comparison arrays and final-time limits from the local estimate in §S38.11. It also derives the two heat times and field limits from the walk scaling and assembles the four products with their prescribed exponents.
+Convergence on each fixed harmonic alone cannot justify taking the trace. For example, projections onto successive vectors of an orthonormal basis tend strongly to zero, yet each has trace one. For closed random walks, the high-degree estimate below controls the tail of the product. It lets us pass from convergence on individual harmonics to convergence of the two-arc trace.
 
-**Trace and phase data.** The ambient space is a nontrivial complex normed space. `Calculus` specifies a class of operators, a nonnegative size, test vectors, cutoffs and a complex pairing. Its hypotheses include the ideal bounds, a finite-column splitting inequality, vanishing tails for each fixed member of the class, subtraction in each argument and a Cauchy–Schwarz bound. On $L^2(S^2)$ these are the Hilbert–Schmidt class and norm, the spherical harmonics, the projection $Q_L$ onto degrees $\ell\ge L$ and the trace pairing. There are $L^2$ retained columns. Only the restrictions of the pairing and size to this class are used for the trace comparison. No cyclicity axiom is used. In the spherical realization the free split gives the same trace for every separation.
+[Pendulum.lean](Pendulum.lean) ports the operator proof described in §17.5 and §S38.17. [Continuum.lean](Continuum.lean) derives the two heat times and fields from the walk scaling, samples the reference orbit in §S38.11 and assembles the finite products with their prescribed exponents.
+
+**Trace and phase data.** The ambient space is a nontrivial complex normed space. `Calculus` specifies a class of operators, a nonnegative size, test vectors, cutoffs and a complex pairing. Its hypotheses include the ideal bounds, a finite-column splitting inequality, vanishing tails for each fixed member of the class, subtraction in each argument and a Cauchy–Schwarz bound. On $L^2(S^2)$ these are the Hilbert–Schmidt class and norm, the spherical harmonics, the projection $Q_L$ onto degrees $\ell\ge L$ and the trace pairing. There are $L^2$ retained columns.
+
+For every admissible sequence, both free factors eventually belong to the Hilbert–Schmidt class. Their product is $T^N$, so the spherical pairing then gives $\mathrm{Tr}(T^N)$ independently of the split. In the abstract theorem the pairing is a total function, with no cyclicity axiom. Its values outside the class do not affect the limit.
 
 `Mark` requires eventual contractivity and strong convergence to the identity. For the two spare steps, `Gauge` assumes eventually contractive outer and inner factors $U,V$, eventual $UV=I$, and convergence of $V_n f$ for every fixed $f$. The identification of these factors with phase multipliers is analytic.
 
-**One long product.** Let $\tau=\delta^2$, $P$ be a pair, $R$ the free pair, $b_n\to b$ and $2r\tau\to t>0$. The hypotheses in `Estimates` are imposed separately on the two field arcs and the two free arcs.
+**One long product.** Let $\delta\to0$, $\tau=\delta^2$, $P$ be a pair, $R$ the free pair, $b_n\to b$ and $2r\tau\to t>0$. The hypotheses in `Estimates` are imposed separately on the two field arcs and the two free arcs.
 
-- Eventually $P,R$ are contractions and $\|P-R\|\le c\tau$.
-- For each fixed $L\ge2$, eventually $\|R^k Q_L\|\le u^k$ for all $k$, with $0\le u\le 1-gL^2\tau$ and $g>0$ independent of $L$. The paper uses $g=3/20$.
-- The limiting operator belongs to the stated class. Eventually every $P^j$ with $2j\ge r$ belongs to it with size at most $M$.
-- For each test vector $Y$, the reference orbit $K(b,s)Y$ starts at $Y$ and is continuous at $s=t$. On the samples $v_j=K(b,2j\tau)Y$ the single-pair defect satisfies, eventually for all $j<r$,
+- Eventually $P,R$ are contractions and $\lVert P-R\rVert\le c\tau$ by (S38.22).
+- For each fixed $L\ge2$, eventually $\lVert R^k Q_L\rVert\le u^k$ for all $k$, with $0\le u\le 1-gL^2\tau$ and $g>0$ independent of $L$. The paper uses $g=3/20$ from Lemma S38.10(d).
+- The limiting operator belongs to the stated class. Eventually every $P^j$ with $2j\ge r$ belongs to it with size at most $M$ by Lemmas S38.11(b) and S38.12.
+- For each test vector $Y$, the reference orbit $K(b,s)Y$ starts at $Y$ and is continuous at $s=t$. For the samples $v_j=K(b,2j\tau)Y$, the shorter proof in §S38.11 supplies the following defect bound for all sufficiently large $n$ and all $0\le j<r$.
 
 $$
-\|P v_j-v_{j+1}\|\le C_Y\tau(\tau+|b_n-b|).
+\lVert P v_j-v_{j+1}\rVert\le C_Y\tau(\tau+|b_n-b|).
 $$
 
-Lean proves that $r$ times this defect bound tends to zero, and that $v_r\to K(b,t)Y$. The comparison uses a fixed family $K$ throughout the sequence. Only nonnegative times are sampled.
+Lean proves that the accumulated error tends to zero because $r\tau\to t/2$ and $\tau+|b_n-b|\to0$. Separately, continuity at $t$ and $2r\tau\to t$ give $v_r\to K(b,t)Y$. The comparison uses a fixed family $K$ throughout the sequence. Only nonnegative times are sampled.
 
 For the tail, the proof separates the last $\lfloor r/L\rfloor$ pairs, compares them with the free pairs and uses the size bound on the remaining product. Since $t/4\le r\tau\le t$ eventually, the resulting bound is
 
 $$
-\|P^rQ_L\|_2\le \frac{M}{L}\left(ct+\frac{2}{g(t/4)}\right).
+\lVert P^rQ_L\rVert_2\le \frac{M}{L}\left(ct+\frac{2}{g(t/4)}\right).
 $$
 
 First fix $L$ and let the walk length grow, then increase $L$. The finite columns and the two tails give convergence in size, which controls the trace of the two arcs.

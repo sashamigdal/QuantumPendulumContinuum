@@ -7,7 +7,7 @@ project:
     m with m/N tending to x in (0,1), steps δ with √N δ tending to ξ > 0
     and real sources tending to h. Under a local pair estimate, free
     harmonic and smoothing bounds, and trace and phase hypotheses, the
-    finite midpoint product converges in trace pairing to the two heat
+    finite midpoint trace tends to the pairing of the two limiting heat
     operators at times ξ²x and ξ²(1−x) with fields h/(2x) and −h/(2(1−x)).
     The free pairing tends to its zero-field counterpart. Assuming this
     limiting denominator is nonzero, the finite denominators are eventually
@@ -50,7 +50,8 @@ related_formalizations:
       to 4.37.1. It derives the comparison arrays from the one-pair error,
       proves the arc time and field limits and assembles both finite traces
       from the same free step. The new statements use the original proof
-      of convergence for two abstract arcs. No priority claim is made.
+      of convergence for two abstract arcs. Mathematical novelty has
+      not been assessed. No priority claim is made.
 
 status:
   scope: >-
@@ -113,7 +114,9 @@ review:
     in paranoid mode with a separately exported Challenge. All six
     bundled checkers succeeded locally on macOS without a Linux sandbox.
     A scalar example instantiates the assumptions with alternating
-    separation parity. No independent human review is claimed.
+    separation parity. The subsequent documentation review compared
+    all five statements with the paper and checked that edits to the
+    Lean files affected only comments. No independent human review is claimed.
 
 alignment:
   namespace: "PendulumContinuum"

@@ -282,8 +282,8 @@ theorem two_arcs (B : Arc H) {X : ℕ → Op} (hx : Mark X) :
   · rw [← H.subR A.heat hb.1 B.heat]
     exact H.schwarz A.heat (H.closedSub hb.1 B.heat)
 
-/-- The actual finite trace identities are inputs. The limit of the
-normalizing trace comes from a second application with zero field. -/
+/-- Assume the two finite trace identities eventually. Apply the two-arc
+limit to F and G for the denominator. In the paper these are the free arcs. -/
 theorem midpoint (B F G : Arc H) {X Y : ℕ → Op} (hx : Mark X) (hy : Mark Y)
     {Z W : ℕ → ℂ}
     (hz : ∀ᶠ n in atTop, Z n = H.form (A.P n ^ A.r n) (word B X n))
@@ -343,7 +343,7 @@ theorem mark_product {X Y : ℕ → Op} (hx : Mark X) (hy : Mark Y) :
     rw [mul_apply_eq_comp, ← map_sub]
     exact contraction hn _
 
-/-- even = true means that there are no unpaired steps. -/
+/-- When even n = true there are no spare steps. Otherwise apply the pair L n * R n. -/
 def atJoin (even : ℕ → Bool) (L R : ℕ → Op) (n : ℕ) : Op :=
   if even n then 1 else L n * R n
 
@@ -365,8 +365,8 @@ theorem either_parity {L R : ℕ → Op} (even : ℕ → Bool) (hl : Mark L) (hr
     · exact hn
 
 
-/-- Outer and inner factors for a spare step. The proof uses the eventual
-identity U ∘ V = id and strong convergence of the inner factor V. -/
+/-- Both factors are eventually contractive, with U ∘ V = id eventually.
+The inner factor V converges on each fixed vector. -/
 structure Gauge (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] where
   U : ℕ → (E →L[ℂ] E)
   V : ℕ → (E →L[ℂ] E)
@@ -400,8 +400,8 @@ end
 
 /-! ## A separate limit at fixed angle
 
-For even walks the paper supplies a lower bound of one on the return
-mass and a uniform phase overlap bound on the longer arc (§S38.14). -/
+For even N, fixed 0 < β < π and fixed h ≠ 0, §S38.14 gives return mass
+at least one and a phase overlap uniformly below one on the longer arc. -/
 
 section Fixed
 noncomputable section
@@ -409,8 +409,8 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
 local notation "Op" => E →L[ℂ] E
 variable {T J D : E →L[ℂ] E} {γ q : ℝ}
 
-/-- J is averaging over the sphere. The only phase information needed
-is the modulus of its constant harmonic. -/
+/-- In the spherical model J averages over the sphere. The estimate uses
+the isometry of D and the bound ‖JDJ‖ ≤ q on the constant harmonic. -/
 theorem separation (hj : ‖J‖ ≤ 1) (hd : ∀ x : E, ‖D x‖ = ‖x‖)
     (hov : ∀ x : E, ‖J (D (J x))‖ ≤ q * ‖x‖) (x : E) :
     (1-q)*‖x‖ ≤ ‖x-J x‖ + ‖D x-J (D x)‖ := by
@@ -423,7 +423,7 @@ theorem separation (hj : ‖J‖ ≤ 1) (hd : ∀ x : E, ‖D x‖ = ‖x‖)
   rw [hd] at h₁
   linarith [hov x]
 
-/-- A strict contraction for two steps, uniform in the mark positions. -/
+/-- The two-step contraction bound is uniform for common γ > 0 and q < 1. -/
 theorem fixed_pair (hγ : 0 < γ) (hq : q < 1)
     (ht : ‖T‖ ≤ 1) (hj : ‖J‖ ≤ 1) (hc : ∀ x : E, T (J x) = J (T x))
     (gap : ∀ x : E, ‖T x‖^2 + γ*‖x-J x‖^2 ≤ ‖x‖^2)

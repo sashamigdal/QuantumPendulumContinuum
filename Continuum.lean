@@ -69,7 +69,7 @@ theorem arc_scaling {N m : ℕ → ℕ} {δ : ℕ → ℝ} {x ξ : ℝ}
 def field (N m : ℕ → ℕ) (δ h : ℕ → ℝ) (n : ℕ) : ℝ :=
   h n * (N n : ℝ) / (2 * Real.cos (δ n / 2) * (m n : ℝ))
 
-/-- As the arc fraction tends to x > 0 and the step shrinks, its field tends to h₀/(2x). -/
+/-- If m/N → x > 0, δ → 0 and h → h₀ as N → ∞, the field tends to h₀/(2x). -/
 theorem field_limit {N m : ℕ → ℕ} {δ h : ℕ → ℝ} {x h₀ : ℝ}
     (hN : Tendsto N atTop atTop) (hx : 0 < x)
     (hm : Tendsto (fun n => (m n : ℝ) / N n) atTop (𝓝 x))
@@ -116,7 +116,7 @@ structure Estimates (H : Calculus E) (K : ℝ → ℝ → Op)
 variable {H : Calculus E} {K : ℝ → ℝ → (E →L[ℂ] E)}
   {P R : ℕ → (E →L[ℂ] E)} {r : ℕ → ℕ} {δ b : ℕ → ℝ} {t b₀ : ℝ}
 
-/-- A positive limiting heat time forces the number of pairs to diverge. -/
+/-- If δ → 0 and 2rδ² → t > 0, the number of pairs r tends to infinity. -/
 theorem pairs_grow (ht : 0 < t) (hd : Tendsto δ atTop (𝓝 0))
     (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n)^2)) atTop (𝓝 t)) :
     Tendsto r atTop atTop := by
@@ -130,8 +130,8 @@ theorem pairs_grow (ht : 0 < t) (hd : Tendsto δ atTop (𝓝 0))
   exact hn.not_ge (mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_right hle (sq_nonneg _)) (by norm_num))
 
-/-- Sample the fixed heat orbit at times 2jδ². Both the accumulated
-defect and the final-time limit follow from the scalar parameter limits. -/
+/-- The parameter limits make the accumulated one-pair error tend to zero.
+Continuity at t gives the final sample limit as 2rδ² tends to t. -/
 def Estimates.comparison (D : Estimates H K P R r δ b t b₀)
     (hd : Tendsto δ atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 b₀))
     (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n)^2)) atTop (𝓝 t)) (i : ℕ) :
@@ -224,8 +224,8 @@ theorem free_split (T : ℕ → Op) (N m : ℕ → ℕ) (n : ℕ)
 
 variable [Nontrivial E]
 
-/-- For each fixed cutoff, the high-degree tail is eventually bounded
-by the explicit constant of §S38.11 divided by L. -/
+/-- For each fixed cutoff L ≥ 2 the high-degree tail is eventually
+bounded by the explicit constant of §S38.11 divided by L. -/
 theorem arc_tail (D : Estimates H K P R r δ b t b₀)
     (ht : 0 < t) (hd : Tendsto δ atTop (𝓝 0)) (hb : Tendsto b atTop (𝓝 b₀))
     (clock : Tendsto (fun n => 2 * ((r n : ℝ) * (δ n)^2)) atTop (𝓝 t))
