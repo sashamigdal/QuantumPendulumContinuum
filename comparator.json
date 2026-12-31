@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PendulumContinuum.continuum_limit",
+    "PendulumContinuum.block_limit",
+    "PendulumContinuum.arc_tail",
+    "PendulumContinuum.arc_scaling",
+    "PendulumContinuum.field_limit"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

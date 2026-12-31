@@ -1,0 +1,140 @@
+version: "v0.4"
+
+project:
+  name: "The two-arc continuum limit of a closed spherical walk under operator estimates"
+  description: >-
+    Consider even walk lengths N tending to infinity, mark separations
+    m with m/N tending to x in (0,1), steps δ with √N δ tending to ξ > 0
+    and real sources tending to h. Under a local pair estimate, free
+    harmonic and smoothing bounds, and trace and phase hypotheses, the
+    finite midpoint product converges in trace pairing to the two heat
+    operators at times ξ²x and ξ²(1−x) with fields h/(2x) and −h/(2(1−x)).
+    The free pairing tends to its zero-field counterpart. Assuming this
+    limiting denominator is nonzero, the finite denominators are eventually
+    nonzero and the normalized traces converge to the ratio. Either parity
+    of the separation is allowed and may vary along the sequence.
+    The proof derives the single-arc limit in the supplied operator size
+    and an eventual bound on the high-degree tail for each fixed cutoff.
+  authors:
+    - name: "Alexander Migdal"
+      orcid: "https://orcid.org/0000-0003-2987-0897"
+  responsible_maintainers: ["Alexander Migdal"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.FA", "math.PR"]
+  msc2020: ["47A58", "47B10", "47D08"]
+
+sources:
+  - title: "The Quantum Pendulum of Turbulent Flow: Spontaneous stochasticity and a turbulent attractor in the regularized Navier-Stokes loop equation"
+    authors: ["Alexander Migdal"]
+    id: "arXiv:2607.05745"
+    type: paper
+    location: >-
+      Section 6.9, Theorem 6.7(a), equation (6.18), and Section 17.5.
+      Supplement (anc/supplement.pdf), Lemma S38.3, Theorems S38.4–5,
+      the shorter argument in Section S38.11 and Section S38.17.
+    relationship: formalizes
+    note: >-
+      Numbering follows arXiv v9, revision 87. The selected result is
+      the sequential operator limit with explicit analytic hypotheses.
+      The paper gives the realization on the sphere and uniformity on
+      compact sets.
+
+related_formalizations:
+  - id: "https://zenodo.org/records/25692833"
+    relationship: adapts
+    note: >-
+      Alexander Migdal, QuantumPendulum_Rev87.zip, lean/Pendulum.lean.
+      This repository ports the operator proof from Lean and Mathlib 4.19.0
+      to 4.37.1. It derives the comparison arrays from the one-pair error,
+      proves the arc time and field limits and assembles both finite traces
+      from the same free step. The new statements use the original proof
+      of convergence for two abstract arcs. No priority claim is made.
+
+status:
+  scope: >-
+    Five statements cover the two-arc midpoint limit, single-block
+    convergence, the high-degree tail, the arc scaling and the field
+    conversion. The operator statements assume the analytic estimates
+    specified in Calculus, Estimates and, for the two-arc limit, Mark
+    and Gauge. The scalar limits are independent of these data.
+    Uniform convergence, odd total length, the two vorticity insertions
+    and angular integration are outside the selected statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Assisted with the original spherical Lean development. The
+        article credits GPT-6 and Astra across ChatGPT and Codex
+        without assigning a specific model to this proof.
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Ported the operator argument, formalized the scalar limits,
+        the local comparison and the two-arc specialization, and
+        prepared independent comparison targets and a scalar example.
+        Checked the scope against the paper and ran local Lean and
+        kernel checks.
+  notes: >-
+    Alexander Migdal supplied the physical formulation, directed the
+    original work and requested the continuum-limit repository.
+
+fidelity:
+  divergences: >-
+    The ambient space is a nontrivial complex normed space. Calculus
+    gives the inequalities used for the Hilbert–Schmidt norm and trace
+    pairing. K is a supplied operator family, continuous on each test
+    column at the relevant final time. The heat semigroup, harmonics,
+    free step and phase multipliers on the sphere are analytic data.
+    The pairing need not be cyclic in the abstract statement. The
+    interpretation of the split products as walk integrals relies on
+    Lemmas S38.2–3. The two arc lengths, parity branch, fields and
+    factors in the products are explicit. The reference orbit uses
+    the same K at every discretization, with a uniform one-pair
+    defect bound along each sampled column. Long-product convergence
+    and the two trace limits are conclusions. Nonvanishing of the
+    limiting free trace is assumed. Its evaluation by spherical
+    harmonics remains analytic.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    The hypotheses, fields, signs, ordering and parity conventions were
+    compared with the source paper and Supplement S38. Lean 4.37.1
+    compiled the proof modules and the independent Challenge. Lake
+    Comparator accepted all five statements and the allowed axioms
+    in paranoid mode with a separately exported Challenge. All six
+    bundled checkers succeeded locally on macOS without a Linux sandbox.
+    A scalar example instantiates the assumptions with alternating
+    separation parity. No independent human review is claimed.
+
+alignment:
+  namespace: "PendulumContinuum"
+  statements:
+    - source: "Theorem 6.7(a), equation (6.18), Theorem S38.4 and Section S38.17"
+      lean: "PendulumContinuum.continuum_limit"
+      module: "Solution"
+      note: "Under the estimates and nonzero limiting free pairing, both finite trace pairings converge, the denominator is eventually nonzero and the normalized limit follows."
+    - source: "Theorem S38.5, equation (S38.15), and Section S38.11"
+      lean: "PendulumContinuum.block_limit"
+      module: "Solution"
+      note: "The long product converges in the supplied size when δ tends to zero, the fields converge and twice the pair count times δ² tends to a positive time."
+    - source: "Section S38.11, shorter proof of Theorem S38.5"
+      lean: "PendulumContinuum.arc_tail"
+      module: "Solution"
+      note: "For each fixed cutoff L ≥ 2 the tail size is eventually bounded by M(ct + 2/(g(t/4)))/L."
+    - source: "Lemma S38.3 and equation (S38.13)"
+      lean: "PendulumContinuum.arc_scaling"
+      module: "Solution"
+      note: "A positive limiting arc fraction and positive scaled angle give δ → 0, a diverging pair count and limiting heat time ξ²x."
+    - source: "Equations (S38.8) and (S38.14)"
+      lean: "PendulumContinuum.field_limit"
+      module: "Solution"
+      note: "For an arc fraction tending to x > 0, δ tending to zero and source tending to h, the field tends to h/(2x)."

@@ -14,3 +14,6 @@ name = "Solution"
 
 [[lean_lib]]
 name = "Pendulum"
+
+[[lean_lib]]
+name = "Continuum"
