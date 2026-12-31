@@ -42,7 +42,7 @@ theorem leftBound (ha : HS A) (X : Op) : hsNorm (X * A) ≤ ‖X‖ * hsNorm A :
   exact (Real.sqrt_le_sqrt he).trans_eq (by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq
     (norm_nonneg _)])
 
-private theorem entries (ha : HS A) :
+theorem entries (ha : HS A) :
     Summable (Function.uncurry (fun i j => ‖A (basis i) j‖^2)) := by
   apply (summable_prod_of_nonneg (fun _ => sq_nonneg _)).mpr
   refine ⟨fun i => (parseval (A (basis i))).summable, ?_⟩

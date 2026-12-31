@@ -1,8 +1,8 @@
 # The two-arc continuum limit of a closed spherical walk
 
-Lean proves the two-arc trace limit in the full spherical-harmonic basis for arbitrary real fields. The theorem [Pendulum.Spherical.continuum_limit](Spherical/Limit.lean) takes only the walk lengths, parity and scaling conditions below. The [compact-uniform version](Spherical/Uniform.lean) controls both traces and their ratio simultaneously.
+Lean proves the continuum limit of the heat-regularized closed walk on the unit two-sphere for every real field. [geometric_limit](Spherical/GeometricLimit.lean) starts from the geometric midpoint integral. It requires only the parity and scaling conditions below. [geometric_uniform](Spherical/GeometricLimit.lean) controls the numerator, mass and ratio together on compact parameter sets.
 
-This is the operator result behind Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), and Theorems S38.4–5 in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf). The starting point is the explicit Legendre step and cosine matrix. The identification with the geometric closed-walk integral is outside the theorem.
+The source is Theorem 6.7(a), Eq. (6.18), of [Alexander Migdal, *The Quantum Pendulum of Turbulent Flow*](https://arxiv.org/abs/2607.05745v9), with the finite trace identities and convergence results in [Supplement S38](https://arxiv.org/src/2607.05745v9/anc/supplement.pdf), Lemmas S38.2–3 and Theorems S38.4–5. The original five conditional comparison statements are listed separately below.
 
 Let the walk have $N$ steps and the marks be $m$ steps apart. Write $\delta=\pi-\beta$ and $y=1-x$. Take any sequence with $N\to\infty$ through even integers and
 
@@ -18,7 +18,7 @@ Z(h)=\mathrm{Tr}\left[
  K\left(-\frac{h}{2y},\xi^2 y\right)\right].
 $$
 
-For the finite products defined below, `Pendulum.Spherical.continuum_limit` proves all four assertions
+Write $Z_N$ for the midpoint integral at field $h_N$ and $W_N$ for its zero-field mass. The [geometric limit theorem](Spherical/GeometricLimit.lean) proves all four assertions
 
 $$
 Z_N\to Z(h),\qquad W_N\to Z(0),\qquad
@@ -32,11 +32,40 @@ $$
 Z(0)=\sum_{\ell\ge0}(2\ell+1)e^{-\xi^2\ell(\ell+1)/4}\ge1.
 $$
 
+## From a geometric walk to a trace
+
+Start $X_0$ uniformly on $S^2$. At each step choose $X_{k+1}$ uniformly on $X_k\cdot X_{k+1}=\cos\beta$ using a fresh circle angle. For $s>0$ the endpoint kernel is
+
+$$
+p_s(c)=\sum_{\ell=0}^\infty(2\ell+1)e^{-s\ell(\ell+1)}P_\ell(c).
+$$
+
+For $0<\beta<\pi$, every integer $N\ge6$ and arbitrary bounded complex Borel functions $F_0,\ldots,F_{N-1}$, [closed_walk_identification](Spherical/Identification.lean) proves
+
+$$
+\lim_{s\downarrow0}\mathbb E\left[
+  \left(\prod_{k=0}^{N-1} F_k(X_k)\right)p_s(X_0\cdot X_N)
+\right]
+=\mathrm{Tr}\left[M_{F_0}T_\beta\cdots M_{F_{N-1}}T_\beta\right].
+$$
+
+Here $T_\beta$ is circle averaging and $M_F$ is multiplication by $F$. The trace converges absolutely in every countably indexed Hilbert basis. The proof factors the product into two Hilbert–Schmidt operators. It includes odd lengths for this identity. At even lengths the [mass](Spherical/WalkMass.lean) is at least one and the normalized midpoint integral has modulus at most one.
+
+| Step | Lean result |
+| --- | --- |
+| Sphere and angles | [Geo](Spherical/Geo.lean) defines the sphere in real Euclidean three-space and the uniform law from Haar measure. [GeoAverage](Spherical/GeoAverage.lean) proves independence of the tangent frame. [CircleLaw](Spherical/CircleLaw.lean) proves the full circle is the support of the step law. |
+| Complete basis | For a point $(z,u,v)$ with $w=u+iv$, the coefficients of $(w+2zt-\bar w t^2)^\ell$ give [explicit harmonics](Spherical/HarmonicPoly.lean). The [height recurrence](Spherical/HarmonicPolyMatrix.lean) and [Stone–Weierstrass argument](Spherical/Density.lean) prove density. [Orthogonal](Spherical/Orthogonal.lean) constructs the unitary transform on all of $L^2$. |
+| Geometric operators | [spherical_averaging](Spherical/SphereTrace.lean) identifies the circle integral almost everywhere with the Legendre diagonal. [spherical_multiplication](Spherical/Identification.lean) identifies the Jacobi and exponential matrices with multiplication by $z$ and $e^{ibz/2}$. |
+| Endpoint closure | The [addition theorem](Spherical/Addition.lean) yields the [heat-kernel series](Spherical/HeatKernel.lean). Lean verifies [positivity, unit integral and uniform approximation](Spherical/HeatPositive.lean), then [passes to the trace limit](Spherical/ClosedWalk.lean) by summable domination. |
+| Midpoint observable | [Path](Spherical/Path.lean) integrates the physical midpoint weight along the open walk. [axis_path_trace](Spherical/Identification.lean) proves the exact two-arc trace for every unit measuring direction and either parity of the separation. |
+
+The distinction between the two endpoints matters. With radius $r=1/(2\sin(\beta/2))$, use $r(X_k+X_{k+1})/2$ for each midpoint, wrapping the final index to $X_0$. The difference of the two arc means gives $Q_m$. The [phase identity](Spherical/Hairpin.lean) derives the vertex weights for $e^{ihN\hat e\cdot Q_m}$. The heat kernel still uses the **open** endpoint $X_N$. Closure is taken at fixed $N$ before the continuum limit.
+
 ## Proof in harmonic coordinates
 
-Import [Spherical](Spherical.lean) and open `Pendulum.Spherical`. The space is complex $\ell^2$ with index $i=\ell^2+\ell+m$ for the harmonic of degree $\ell$ and magnetic index $m$. In the formulas for walk lengths, $m$ instead denotes the separation of the marks.
+Import [Spherical](Spherical.lean) and open `Pendulum.Spherical`. The space is complex $\ell^2$ with index $i=\ell^2+\ell+m$ for the harmonic of degree $\ell$ and magnetic index $m$. The [azimuthal convention](Spherical/SphereL2.lean) gives the factor $e^{-im\varphi}$ under rotation of the argument by $\varphi$. In the formulas for walk lengths, $m$ instead denotes the separation of the marks.
 
-The [free step](Spherical/Step.lean) is diagonal with entries $p_\ell=P_\ell(\cos\delta)$ for $0<\delta\le\pi/4$. This range holds eventually in the stated limit. The [cosine matrix](Spherical/Latitude.lean) $Z$ connects adjacent degrees at fixed magnetic index. Its coefficient from $\ell$ to $\ell+1$ is
+The [full angular step](Spherical/Oblique.lean) covers $0<\beta<\pi$. The [small-angle step](Spherical/Step.lean) used in the limit is diagonal with entries $p_\ell=P_\ell(\cos\delta)$ for $0<\delta\le\pi/4$. This range holds eventually in the stated limit. The [cosine matrix](Spherical/Latitude.lean) $Z$ connects adjacent degrees at fixed magnetic index. Its coefficient from $\ell$ to $\ell+1$ is
 
 $$
 \sqrt{\frac{(\ell+1)^2-m^2}{(2\ell+1)(2\ell+3)}}.
@@ -58,7 +87,7 @@ The reverse coefficient is given by the adjoint. Lean proves that $Z$ is a self-
 
 There is also a separate [geometric proof](Spherical/MirrorL2.lean) of the bound $(|b|+b^2/2)\delta^2$ in §S38.8(a). It uses [mirror invariance of the two angles](Spherical/MirrorAngles.lean) and compares the sphere input norm with the output norm on uniformly rotated frames. The main spectral proof is independent of that calculation.
 
-**Scope.** The formalization begins with the spherical-harmonic matrices. The unitary identification of geometric averaging and coordinate multiplication on $L^2(S^2)$ with these matrices, and the finite closed-walk trace identities in Lemmas S38.2–3, remain analytic. The proofs do not claim every numerical constant or intermediate inequality in §§S38.6–11. Odd total length, vorticity insertions and angular integration are outside this result.
+**Scope.** The finite integral theorem covers products of bounded Borel vertex factors. The two-arc reduction and continuum limit concern the midpoint observable for even total length. The separate vertex observable, construction of a measure for arbitrary joint path observables, vorticity insertions and angular integration are outside these theorems. The proofs use sufficient estimates in §§S38.6–11 without reproducing every numerical constant.
 
 ## The original five comparison statements
 
@@ -79,7 +108,7 @@ The last two results are scalar limits independent of the operator hypotheses. T
 Let $T$ be one free step in the slow directions. The fields are
 $\lambda_1=h_N N/(2m\cos(\delta/2))$ and
 $\lambda_2=-h_N N/(2(N-m)\cos(\delta/2))$.
-For $j=1,2$ write $U_j$ for multiplication by $\exp(i\lambda_j\,\hat e\cdot\omega/2)$ on the sphere in the physical interpretation. Put
+For $j=1,2$ write $U_j$ for multiplication by $\exp(i\lambda_j\,\hat e\cdot\omega/2)$ on the sphere as proved in [spherical_multiplication](Spherical/Identification.lean). Put
 
 $$
 P_i=(U_i T U_i^{-1})(U_i^{-1} T U_i),\qquad
@@ -145,13 +174,19 @@ lake build Spherical
 lake env lean Examples/Midpoint.lean
 ```
 
-[Examples/Midpoint.lean](Examples/Midpoint.lean) takes $N=2(n+1)$, $m=n+1$, $\delta=1/\sqrt N$ and any real field $h$. Both separation parities occur. The limiting fields are $h$ and $-h$, so the numerator reduces to the trace of the time-one rotor.
+[Examples/Midpoint.lean](Examples/Midpoint.lean) takes $N=2(n+1)$, $m=n+1$, $\delta=1/\sqrt N$ and any real field $h$. Both separation parities occur. It verifies both the geometric and harmonic limits. The limiting fields are $h$ and $-h$, so the numerator reduces to the trace of the time-one rotor.
 
-To inspect the dependencies of the new theorems, run
+[Examples/Audit.lean](Examples/Audit.lean) lists the 70 results checked in the geometric proof audit. Run `lake env lean Examples/Audit.lean` to inspect all their axiom dependencies. For a shorter check, run
 
 ```sh
 lake env lean --stdin <<'EOF'
 import Spherical
+#print axioms Pendulum.Spherical.spherical_averaging
+#print axioms Pendulum.Spherical.spherical_multiplication
+#print axioms Pendulum.Spherical.closed_walk_identification
+#print axioms Pendulum.Spherical.axis_path_trace
+#print axioms Pendulum.Spherical.geometric_limit
+#print axioms Pendulum.Spherical.geometric_uniform
 #print axioms Pendulum.Spherical.continuum_limit
 #print axioms Pendulum.Spherical.continuum_uniform
 #print axioms Pendulum.Spherical.block_limit
@@ -167,4 +202,4 @@ The five `sorry` bodies in the independent Challenge are intentional comparison 
 lake comparator --config=comparator.json --paranoid
 ```
 
-Alexander Migdal supplied the physical formulation and directed the work. The original Lean 4.19.0 development is in `lean/Pendulum.lean` in [revision 87 on Zenodo](https://zenodo.org/records/25692833). OpenAI Codex assisted with the original formalization and prepared the port, the scaling and comparison proofs, the harmonic-coordinate development and the examples. [formalization.yaml](formalization.yaml) records the scope and local checks. Distributed under the [Apache License 2.0](LICENSE).
+Alexander Migdal supplied the physical formulation and directed the work. The original Lean 4.19.0 development is in `lean/Pendulum.lean` in [revision 87 on Zenodo](https://zenodo.org/records/25692833). OpenAI Codex assisted with the original formalization and prepared the port, the scaling and comparison proofs, the spherical-harmonic and geometric proofs and the examples. [formalization.yaml](formalization.yaml) records the scope and local checks. Distributed under the [Apache License 2.0](LICENSE).

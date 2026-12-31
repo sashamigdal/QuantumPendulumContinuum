@@ -32,14 +32,14 @@ sources:
     type: paper
     location: >-
       Section 6.9, Theorem 6.7(a), equation (6.18), and Section 17.5.
-      Supplement (anc/supplement.pdf), Lemma S38.3, Theorems S38.4–5,
+      Supplement (anc/supplement.pdf), Lemmas S38.2–3, Theorems S38.4–5,
       the shorter argument in Section S38.11 and Section S38.17.
     relationship: formalizes
     note: >-
       Numbering follows arXiv v9, revision 87. The selected result is
       the sequential operator limit with explicit analytic hypotheses.
-      The paper gives the realization on the sphere and uniformity on
-      compact sets.
+      The additional Spherical library proves
+      the geometric realization and uniformity on compact sets.
 
 related_formalizations:
   - id: "https://zenodo.org/records/25692833"
@@ -63,8 +63,11 @@ status:
     Uniform convergence, odd total length, the two vorticity insertions
     and angular integration are outside the selected statements.
     The separate Spherical library proves the sequential and compact-uniform
-    trace limits for explicitly defined harmonic matrices. These theorems
-    are outside the five original comparator targets.
+    limits for the geometric midpoint integral. It constructs a unitary
+    harmonic basis on the sphere, identifies the averaging and multiplication
+    operators and proves the closed-walk trace identity for bounded Borel
+    vertex factors, all N ≥ 6 and 0 < β < π. These theorems are outside
+    the five original comparator targets.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
@@ -86,7 +89,8 @@ automation:
         prepared independent comparison targets and a scalar example.
         Checked the scope against the paper and ran local Lean and
         kernel checks. Subsequently developed the concrete harmonic proof,
-        the compact-uniform extension and the independent mirror estimate.
+        the compact-uniform extension, the independent mirror estimate,
+        the spherical transform and the heat-regularized path integral.
   notes: >-
     Alexander Migdal supplied the physical formulation, directed the
     original work and requested the continuum-limit repository.
@@ -108,8 +112,12 @@ fidelity:
     and the two trace limits are conclusions. Nonvanishing of the
     limiting free trace is assumed. The separate Pendulum.Spherical
     theorems evaluate that trace and prove convergence using Legendre
-    and Jacobi matrices, commutators and a Dyson expansion. Identifying
-    those matrices with the geometric walk lies outside this proof.
+    and Jacobi matrices, commutators and a Dyson expansion. The geometric
+    identification in that library proves the trace formula in any
+    countable Hilbert basis and the exact midpoint reduction for either
+    separation parity and any unit measuring axis. The separate vertex
+    observable and the construction of a measure for arbitrary joint
+    path observables are outside the geometric proof.
 
 review:
   status: "self-assessed"
@@ -124,8 +132,10 @@ review:
     separation parity. The subsequent documentation review compared
     all five statements with the paper and checked that edits to the
     Lean files affected only comments. The separate Spherical library
-    builds on Lean 4.37.1. An export of 27 central results passed con-ron
-    in verified mode and the exported axiom check. The six-checker
+    builds on Lean 4.37.1. Lean reported only the three listed axioms for
+    70 selected results including the geometric identifications. Their
+    export passed con-ron in verified mode and the independent check of
+    the exported axiom signatures. The six-checker
     comparison above pertains to the original five targets.
     No independent human review is claimed.
 

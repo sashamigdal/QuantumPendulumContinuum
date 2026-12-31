@@ -393,5 +393,35 @@ theorem p_diff2 (l : ℕ) (δ : ℝ) (hδ : 0 < δ) (hd : δ ≤ Real.pi / 4) :
   linarith [mul_le_mul_of_nonneg_left h (show 0 ≤ 2*(l:ℝ)+3 by positivity),
     (p_diff l δ hδ hd).2, sq_nonneg δ]
 
+/-- Bounds on the whole open angular interval. For an obtuse angle flip
+the sign of the odd degrees, so the recurrence has nonnegative cosine. -/
+theorem p_oblique (β : ℝ) (h : 0 < β ∧ β < Real.pi) (l : ℕ) :
+    |p l β| ≤ 1 ∧ (l:ℝ) * Real.sin β * p l β^2 ≤ 16 := by
+  obtain ⟨e, he, hc⟩ : ∃ e : ℝ, e^2 = 1 ∧ 0 ≤ e * Real.cos β := by
+    rcases le_total 0 (Real.cos β) with he | he
+    · exact ⟨1, by norm_num, by simpa using he⟩
+    · exact ⟨-1, by norm_num, by simpa using he⟩
+  let a : WalkSeq := {
+    x := e * Real.cos β
+    y := Real.sin β
+    hx := hc
+    hy := Real.sin_pos_of_pos_of_lt_pi h.1 h.2
+    circle := by rw [mul_pow, he, one_mul, add_comm, Real.sin_sq_add_cos_sq]
+    v := fun n => e^n * p n β
+    zero := by simp
+    one := by simp
+    recur := by
+      intro n
+      rw [pow_add, he, pow_succ]
+      linear_combination e^n * p_recur n β -
+        ((2*n+3:ℝ) * Real.cos β * e^n * p (n+1) β) * he }
+  have hv : a.v l^2 = p l β^2 := by
+    change (e^l * p l β)^2 = _
+    rw [mul_pow, pow_right_comm, he, one_pow, one_mul]
+  have hs := a.v_sq_le l
+  have hd := a.v_decay l
+  rw [hv] at hs hd
+  exact ⟨abs_le.mpr ⟨by nlinarith, by nlinarith⟩, hd⟩
+
 end
 end Pendulum.Spherical
